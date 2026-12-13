@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Event Day · Buildathon 2 · Student Guide</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--ink:#1d2433;--muted:#6b7385;--line:#e3e6ee;--brand:#2f6fed;--ok:#1d8a4a;--code:#0f1726;--codeink:#e8ecf4}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header.top{position:sticky;top:0;z-index:20;display:flex;gap:14px;align-items:center;padding:10px 18px;background:#1f2a44;color:#fff}
+header .site{font-weight:700;white-space:nowrap}
+#menu{display:none;background:none;border:0;color:#fff;font-size:22px;cursor:pointer}
+.progress{display:flex;align-items:center;gap:10px;margin-left:auto;font-size:14px}
+.progress[hidden]{display:none}
+.progress .bar{width:180px;height:10px;background:#3a4766;border-radius:6px;overflow:hidden}
+.progress .bar span{display:block;height:100%;width:0;background:#4cd08a;transition:width .3s}
+.progress button{background:none;border:1px solid #6c7aa0;color:#cfd6ea;border-radius:6px;padding:2px 8px;cursor:pointer;font-size:12px}
+.layout{display:flex;max-width:1280px;margin:0 auto}
+nav.side{width:270px;flex:none;padding:22px 14px;position:sticky;top:48px;height:calc(100vh - 48px);overflow:auto;border-right:1px solid var(--line)}
+nav.side h4{margin:16px 8px 6px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+nav.side a{display:block;padding:6px 10px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:14.5px}
+nav.side a:hover{background:#e9edf7}nav.side a.active{background:var(--brand);color:#fff}
+main{flex:1;min-width:0;padding:28px 40px 80px;max-width:940px}
+main h1{font-size:30px;line-height:1.25;margin:.2em 0 .6em}
+main h2{font-size:22px;margin:1.8em 0 .6em;padding:12px 16px;background:var(--card);border:1px solid var(--line);border-radius:12px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+main h2.todo{border-left:6px solid var(--brand)}
+main h2.done{border-left-color:var(--ok);background:#eefaf2}
+main h2.done::before{content:"✅";}
+.done-toggle{margin-left:auto;font-size:14px;font-weight:600;color:var(--muted);cursor:pointer;user-select:none;display:flex;gap:6px;align-items:center}
+.done-toggle input{width:20px;height:20px;cursor:pointer}
+main h3{font-size:18px;margin:1.5em 0 .5em}
+a{color:var(--brand)}
+.tw{overflow-x:auto;margin:1em 0}
+table{border-collapse:collapse;width:100%;background:var(--card);font-size:15px}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#eef1f8}
+code{background:#eef1f8;padding:1px 6px;border-radius:5px;font-size:.92em}
+.codebox{position:relative;margin:1em 0}
+pre{background:var(--code);color:var(--codeink);padding:16px 18px;border-radius:12px;overflow-x:auto;font-size:14px;line-height:1.55;margin:0}
+pre code{background:none;padding:0;color:inherit;font-size:inherit}
+pre .cm{color:#8fa0bf;font-style:italic}
+.copy{position:absolute;top:8px;right:8px;background:#2b3a5c;color:#fff;border:0;border-radius:6px;padding:4px 10px;font-size:12px;cursor:pointer;opacity:.85}
+.copy:hover{opacity:1}
+details{margin:.6em 0 1.2em;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 14px}
+details summary{cursor:pointer;color:var(--brand);font-weight:600}
+details[open] summary{margin-bottom:8px}
+blockquote{margin:1em 0;padding:10px 16px;background:#fff8e6;border-left:5px solid #f0b400;border-radius:8px}
+blockquote p{margin:.3em 0}
+li.task-list-item{list-style:none;margin-left:-1.4em}
+li.task-list-item input,input.cell-check{width:18px;height:18px;vertical-align:-3px;margin-right:8px;cursor:pointer}
+li.task-list-item.checked{color:var(--muted);text-decoration:line-through}
+hr{border:0;border-top:1px solid var(--line);margin:2em 0}
+@media (max-width:900px){
+  #menu{display:block}.progress .bar{width:90px}
+  nav.side{position:fixed;left:0;top:48px;background:var(--bg);z-index:15;transform:translateX(-100%);transition:transform .2s;box-shadow:4px 0 16px rgba(0,0,0,.1)}
+  nav.side.open{transform:none}
+  main{padding:18px 16px 60px}main h1{font-size:24px}main h2{font-size:19px}
+}
+@media print{header.top,nav.side,.copy,.done-toggle{display:none}main{padding:0}}
+</style>
+</head>
+<body>
+<header class="top">
+  <button id="menu" aria-label="Menu">☰</button>
+  <span class="site">Buildathon 2 · Student Guide</span>
+  <div class="progress" hidden><div class="bar"><span></span></div><b class="count"></b><button class="reset">Reset</button></div>
+</header>
+<div class="layout">
+<nav class="side"><h4>Start</h4>
+<a href="index.html">Buildathon 2: Student Kit</a>
+<a href="01-prerequisites.html">Get Ready Before You Come</a>
+<a href="04-ai-tutor-guide.html">Your AI Tutor Starts Here</a>
+<h4>Learn (type-along)</h4>
+<a href="learn-session-1-streamlit.html">Session 1 · Streamlit: BMI Calculator</a>
+<a href="learn-session-2-flask.html">Session 2 · Flask: Guestbook website</a>
+<a href="learn-session-3-pygame.html">Session 3 · Pygame: Catch the Ball</a>
+<h4>Slides</h4>
+<a href="slides/streamlit-slides.html">🖥️ Streamlit slides</a>
+<a href="slides/flask-slides.html">🖥️ Flask slides</a>
+<a href="slides/pygame-slides.html">🖥️ Pygame slides</a>
+<h4>Practice</h4>
+<a href="03-practice.html">Buildathon 2: Practice Exercises</a>
+<h4>Event day</h4>
+<a href="02-buildathon-day-guide.html" class="active">Event Day</a></nav>
+<main data-page="02-buildathon-day-guide">
+<h1 id="event-day">Event Day</h1>
+<blockquote>
+<p>Keep this page open all day: the plan, the rules, cheat sheets for all 3 tools, and project ideas.</p>
+</blockquote>
+<hr />
+<h2 id="-the-day">🗓️ The day</h2>
+<ol>
+<li><strong>Kickoff</strong></li>
+<li>⚡ <strong>Streamlit</strong> type-along → push (a must)</li>
+<li>🌐 <strong>Flask</strong> type-along → push (a must)</li>
+<li>🎮 <strong>Pygame</strong> type-along → push (a must)</li>
+<li>💡 <strong>Choose</strong> your tool and your idea</li>
+<li>🔨 <strong>Build</strong> your project</li>
+<li>📤 <strong>Final push</strong> and the <strong>After form</strong></li>
+</ol>
+<p>At each part, tell your AI tutor where you are: <code>Session 1 started</code>, <code>Session 1 done</code>, <code>Project: Flask</code>, <code>Final push</code> (<a href="04-ai-tutor-guide.html#keywords-tell-your-tutor-where-you-are">all keywords</a>).</p>
+<p>Your trainer tells you the times. Fell behind in a session? Copy the step you missed from the session notes in <code>learn/</code>.</p>
+<p>⭐ <strong>Practice is optional, with bonus points:</strong> after a session if you have time, or after the Buildathon (<a href="03-practice.html">9 exercises</a>, in <code>practice/</code>). Push each one you finish.</p>
+<p>📤 <strong>After each session, save your work to GitHub</strong> (stop your app first). From any folder in your repo:</p>
+<pre><code class="language-powershell"><span class="cm"># Add, save and upload everything you changed</span>
+git add -A
+git commit -m &quot;Session 1&quot;
+git push
+</code></pre>
+<hr />
+<h2 id="-rules">📏 Rules</h2>
+<ol>
+<li><strong>Solo:</strong> everyone builds their own project.</li>
+<li>Use <strong>one</strong> tool: Streamlit, Flask <strong>or</strong> Pygame, in its <code>project-…</code> folder.</li>
+<li><strong>Your code, your typing.</strong> The AI tutor helps with setup, GitHub, errors and hints, but <strong>you write your project</strong>. Keep AI autocomplete <strong>off</strong>. Be ready to explain any line.</li>
+<li><strong>Don't change the kit files</strong> (the guides, <code>learn/</code>, <code>docs/</code>, the AI tutor rules, <code>check_setup.py</code>, <code>.vscode/</code>, <code>.github/</code>).</li>
+<li><strong>Stuck?</strong> Ask your AI tutor or a neighbour, then raise your hand.</li>
+</ol>
+<hr />
+<h2 id="-start-your-project">🚀 Start your project</h2>
+<p>Your repo already has <strong>three project folders that work</strong>. Pick the <strong>one</strong> for your tool:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Your project folder</th>
+<th>Main file</th>
+<th>Run it with</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>⚡ Streamlit</td>
+<td><code>project-streamlit/</code></td>
+<td><code>app.py</code></td>
+<td><code>streamlit run app.py</code></td>
+</tr>
+<tr>
+<td>🌐 Flask</td>
+<td><code>project-flask/</code></td>
+<td><code>app.py</code> + <code>templates/</code> + <code>static/</code></td>
+<td><code>python app.py</code></td>
+</tr>
+<tr>
+<td>🎮 Pygame</td>
+<td><code>project-pygame/</code></td>
+<td><code>game.py</code></td>
+<td><code>python game.py</code></td>
+</tr>
+</tbody>
+</table></div>
+<pre><code class="language-powershell"><span class="cm"># From the main repo folder, go into YOUR project folder (pick the one for your tool)</span>
+cd project-streamlit
+</code></pre>
+<pre><code class="language-powershell"><span class="cm"># Run it once to check it works, before you change anything (Streamlit example)</span>
+streamlit run app.py
+</code></pre>
+<p>Then:</p>
+<ol>
+<li>Read the <strong><code>TODO</code></strong> comments in the main file. They show where your idea goes.</li>
+<li>Change the title and the example parts into <strong>your</strong> project, step by step. Run it after every change.</li>
+<li>Leave the other two project folders as they are.</li>
+</ol>
+<h3 id="-build-in-small-steps">🚦 Build in small steps</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>You should have…</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>🟢 <strong>It runs</strong></td>
+<td>Your app or game opens and shows <em>something</em> of your own</td>
+</tr>
+<tr>
+<td>🔵 <strong>Core works</strong></td>
+<td>Your main feature works from start to finish</td>
+</tr>
+<tr>
+<td>🟣 <strong>Done</strong></td>
+<td>Pushed to GitHub, with your project README filled in</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Push after every step</strong>, so your work is safe even if your laptop dies:</p>
+<pre><code class="language-powershell"><span class="cm"># Add, save and upload everything you changed</span>
+git add -A
+git commit -m &quot;Project: it runs&quot;
+git push
+</code></pre>
+<p>Or ask your AI tutor: <em>&quot;Help me push my work to GitHub.&quot;</em></p>
+<blockquote>
+<p>💡 <strong>Golden rule:</strong> get something small working first, <em>then</em> add features. A simple app that works beats a big one that crashes.</p>
+</blockquote>
+<hr />
+<h2 id="-streamlit-cheat-sheet">⚡ Streamlit cheat sheet</h2>
+<pre><code class="language-powershell"><span class="cm"># Start your Streamlit app (from inside the folder that has app.py). Stop it with Ctrl+C</span>
+streamlit run app.py
+</code></pre>
+<p>Every time you click something, <strong>the whole script runs again from the top.</strong></p>
+<pre><code class="language-python">import streamlit as st
+
+<span class="cm"># --- Text ---</span>
+st.title(&quot;Big title&quot;)
+st.header(&quot;Section&quot;)
+st.write(&quot;Anything: text, numbers, lists, tables&quot;)
+st.markdown(&quot;**bold** and *italic*&quot;)
+
+<span class="cm"># --- Inputs (each one returns the current value) ---</span>
+name   = st.text_input(&quot;Name&quot;)
+age    = st.number_input(&quot;Age&quot;, min_value=0, max_value=120, value=18)
+level  = st.slider(&quot;Level&quot;, 1, 10, 5)
+dept   = st.selectbox(&quot;Department&quot;, [&quot;CSE&quot;, &quot;ECE&quot;, &quot;MECH&quot;])
+choice = st.radio(&quot;Pick one&quot;, [&quot;Yes&quot;, &quot;No&quot;])
+agree  = st.checkbox(&quot;I agree&quot;)
+when   = st.date_input(&quot;Date&quot;)
+
+<span class="cm"># --- Buttons ---</span>
+if st.button(&quot;Submit&quot;):
+    st.write(&quot;Clicked!&quot;)
+
+<span class="cm"># --- Messages ---</span>
+st.success(&quot;Done!&quot;)
+st.error(&quot;Oops&quot;)
+st.warning(&quot;Careful&quot;)
+st.info(&quot;FYI&quot;)
+st.balloons()          # 🎈 celebration
+
+<span class="cm"># --- Layout ---</span>
+col1, col2 = st.columns(2)
+col1.metric(&quot;Score&quot;, 42)
+with st.sidebar:
+    st.write(&quot;Sidebar stuff&quot;)
+tab1, tab2 = st.tabs([&quot;Home&quot;, &quot;Stats&quot;])
+
+<span class="cm"># --- Data and charts ---</span>
+data = {&quot;Subject&quot;: [&quot;Maths&quot;, &quot;Physics&quot;], &quot;Marks&quot;: [88, 76]}
+st.table(data)
+st.bar_chart(data, x=&quot;Subject&quot;, y=&quot;Marks&quot;)
+
+<span class="cm"># --- Remember values between reruns ---</span>
+if &quot;score&quot; not in st.session_state:
+    st.session_state.score = 0
+if st.button(&quot;+1&quot;):
+    st.session_state.score += 1
+st.write(&quot;Score:&quot;, st.session_state.score)
+</code></pre>
+<hr />
+<h2 id="-flask-cheat-sheet">🌐 Flask cheat sheet</h2>
+<pre><code class="language-powershell"><span class="cm"># Start your Flask web server (from inside the folder that has app.py). Stop it with Ctrl+C</span>
+python app.py
+</code></pre>
+<p>Then open <strong>http://127.0.0.1:8000</strong> in your browser. With <code>debug=True</code>, saving your file restarts the server automatically.</p>
+<p><strong>app.py</strong></p>
+<pre><code class="language-python">from flask import Flask, render_template, request, redirect
+
+app = Flask(__name__)
+tasks = []                                   # a simple list instead of a database
+
+@app.route(&quot;/&quot;)                              # URL → function
+def home():
+    return render_template(&quot;index.html&quot;, tasks=tasks)
+
+@app.route(&quot;/add&quot;, methods=[&quot;POST&quot;])         # form sends data here
+def add():
+    task = request.form.get(&quot;task&quot;)
+    if task:
+        tasks.append(task)
+    return redirect(&quot;/&quot;)                     # go back to the home page
+
+@app.route(&quot;/hello/&lt;name&gt;&quot;)                  # variable in the URL
+def hello(name):
+    return f&quot;&lt;h1&gt;Hello {name}!&lt;/h1&gt;&quot;
+
+if __name__ == &quot;__main__&quot;:
+    app.run(debug=True, port=8000)
+</code></pre>
+<p><strong>templates/index.html</strong> (Jinja2: <code>{{ }}</code> shows a value, <code>{% %}</code> is logic)</p>
+<pre><code class="language-html">&lt;h1&gt;My Tasks&lt;/h1&gt;
+&lt;form action=&quot;/add&quot; method=&quot;post&quot;&gt;
+  &lt;input name=&quot;task&quot; placeholder=&quot;New task&quot;&gt;
+  &lt;button&gt;Add&lt;/button&gt;
+&lt;/form&gt;
+&lt;ul&gt;
+  {% for t in tasks %}
+    &lt;li&gt;{{ t }}&lt;/li&gt;
+  {% else %}
+    &lt;li&gt;No tasks yet!&lt;/li&gt;
+  {% endfor %}
+&lt;/ul&gt;
+{% if tasks|length &gt; 3 %}&lt;p&gt;Busy day!&lt;/p&gt;{% endif %}
+</code></pre>
+<p><strong>Folder layout:</strong> <code>app.py</code>, then <code>templates/</code> (HTML files), then <code>static/</code> (CSS and images).
+CSS link: <code>&lt;link rel=&quot;stylesheet&quot; href=&quot;{{ url_for('static', filename='style.css') }}&quot;&gt;</code></p>
+<blockquote>
+<p>⚠️ Data in a Python list disappears when the server restarts. That's fine for today!</p>
+</blockquote>
+<hr />
+<h2 id="-pygame-cheat-sheet">🎮 Pygame cheat sheet</h2>
+<pre><code class="language-powershell"><span class="cm"># Start your game (from inside the folder that has game.py). Close the window to stop</span>
+python game.py
+</code></pre>
+<pre><code class="language-python">import pygame, random
+pygame.init()
+screen = pygame.display.set_mode((800, 600))
+clock = pygame.time.Clock()
+font = pygame.font.SysFont(None, 36)
+
+player = pygame.Rect(375, 540, 60, 20)       # x, y, width, height
+ball = pygame.Rect(random.randint(0, 780), 0, 20, 20)
+score = 0
+
+running = True
+while running:                                # THE GAME LOOP
+<span class="cm">    # 1. EVENTS</span>
+    for event in pygame.event.get():
+        if event.type == pygame.QUIT:
+            running = False
+        if event.type == pygame.KEYDOWN and event.key == pygame.K_SPACE:
+            print(&quot;Space pressed once&quot;)
+
+<span class="cm">    # 2. UPDATE</span>
+    keys = pygame.key.get_pressed()           # keys being held down
+    if keys[pygame.K_LEFT]:  player.x -= 7
+    if keys[pygame.K_RIGHT]: player.x += 7
+    ball.y += 5                               # fall down
+    if player.colliderect(ball):              # COLLISION!
+        score += 1
+        ball.topleft = (random.randint(0, 780), 0)
+    if ball.y &gt; 600:                          # missed it
+        ball.topleft = (random.randint(0, 780), 0)
+
+<span class="cm">    # 3. DRAW</span>
+    screen.fill((20, 20, 30))
+    pygame.draw.rect(screen, (0, 200, 255), player)
+    pygame.draw.ellipse(screen, (255, 200, 0), ball)
+    screen.blit(font.render(f&quot;Score: {score}&quot;, True, (255, 255, 255)), (10, 10))
+    pygame.display.flip()
+    clock.tick(60)
+
+pygame.quit()
+</code></pre>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Want to…</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Draw a circle</td>
+<td><code>pygame.draw.circle(screen, color, (x, y), radius)</code></td>
+</tr>
+<tr>
+<td>Draw a line</td>
+<td><code>pygame.draw.line(screen, color, (x1, y1), (x2, y2), width)</code></td>
+</tr>
+<tr>
+<td>Load an image</td>
+<td><code>img = pygame.image.load(&quot;ship.png&quot;)</code>, then <code>screen.blit(img, rect)</code></td>
+</tr>
+<tr>
+<td>Keep inside window</td>
+<td><code>player.clamp_ip(screen.get_rect())</code></td>
+</tr>
+<tr>
+<td>Timer in seconds</td>
+<td><code>seconds = pygame.time.get_ticks() // 1000</code></td>
+</tr>
+<tr>
+<td>Many falling things</td>
+<td>Keep a <strong>list of Rects</strong> and loop over it</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Colours (R, G, B):</strong> white <code>(255,255,255)</code> · black <code>(0,0,0)</code> · red <code>(255,60,60)</code> · green <code>(60,220,120)</code> · blue <code>(60,140,255)</code> · yellow <code>(255,210,0)</code></p>
+<hr />
+<h2 id="-project-ideas">💡 Project ideas</h2>
+<p>Pick one, <strong>or bring your own</strong>. ⭐ = start here · ⭐⭐ = more challenge · ⭐⭐⭐ = stretch.
+Each idea has a <strong>level-up</strong> feature to add if you finish early.</p>
+<h3 id="-streamlit">⚡ Streamlit</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Idea</th>
+<th>Level</th>
+<th>Level-up</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>CGPA / marks calculator</strong>: enter marks, get grades and an average</td>
+<td>⭐</td>
+<td>Bar chart of subjects + &quot;target score needed&quot;</td>
+</tr>
+<tr>
+<td><strong>Unit converter</strong>: length, temperature, currency (fixed rates)</td>
+<td>⭐</td>
+<td>Conversion history in session_state</td>
+</tr>
+<tr>
+<td><strong>BMI &amp; health tips app</strong></td>
+<td>⭐</td>
+<td>Different tip for each category + metric cards</td>
+</tr>
+<tr>
+<td><strong>Quiz app</strong>: 5 MCQs on any topic, with a score at the end</td>
+<td>⭐⭐</td>
+<td>Random order, timer, balloons for full marks</td>
+</tr>
+<tr>
+<td><strong>Expense tracker</strong>: add expenses, see the total by category</td>
+<td>⭐⭐</td>
+<td>Pie or bar chart + budget warning</td>
+</tr>
+<tr>
+<td><strong>Study planner</strong>: subjects + exam dates, shows days left</td>
+<td>⭐⭐</td>
+<td>Daily hours split by days left</td>
+</tr>
+<tr>
+<td><strong>Password strength checker</strong></td>
+<td>⭐⭐</td>
+<td>Strong password generator</td>
+</tr>
+<tr>
+<td><strong>Mood journal</strong>: pick a mood each day, see the trend</td>
+<td>⭐⭐</td>
+<td>Line chart + a motivational quote by mood</td>
+</tr>
+<tr>
+<td><strong>Library / canteen menu &amp; bill calculator</strong></td>
+<td>⭐⭐</td>
+<td>Discount coupons, GST, downloadable bill</td>
+</tr>
+<tr>
+<td><strong>Mini data explorer</strong>: upload a CSV, see stats and charts</td>
+<td>⭐⭐⭐</td>
+<td>Filters with selectbox/slider</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="-flask">🌐 Flask</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Idea</th>
+<th>Level</th>
+<th>Level-up</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Personal portfolio</strong>: Home / About / Projects / Contact pages</td>
+<td>⭐</td>
+<td>Contact form that shows a &quot;thank you&quot; page</td>
+</tr>
+<tr>
+<td><strong>Feedback form</strong>: submit feedback, see all feedback on a page</td>
+<td>⭐</td>
+<td>Star rating + average rating</td>
+</tr>
+<tr>
+<td><strong>To-do list</strong>: add and delete tasks</td>
+<td>⭐⭐</td>
+<td>Mark done ✔, count pending tasks</td>
+</tr>
+<tr>
+<td><strong>College event registration</strong>: register, see the list of registered students</td>
+<td>⭐⭐</td>
+<td>Max seats, &quot;event full&quot; message</td>
+</tr>
+<tr>
+<td><strong>Quote of the day</strong>: random quote each refresh, by category</td>
+<td>⭐</td>
+<td>Users can submit their own quotes</td>
+</tr>
+<tr>
+<td><strong>Recipe book</strong>: list of recipes, click one for details (<code>/recipe/&lt;id&gt;</code>)</td>
+<td>⭐⭐</td>
+<td>Search box</td>
+</tr>
+<tr>
+<td><strong>Simple quiz website</strong>: one question per page</td>
+<td>⭐⭐⭐</td>
+<td>Score page at the end</td>
+</tr>
+<tr>
+<td><strong>Lost &amp; found board for campus</strong></td>
+<td>⭐⭐</td>
+<td>Filter by &quot;lost&quot; or &quot;found&quot;</td>
+</tr>
+<tr>
+<td><strong>Birthday countdown</strong>: enter a date, see the days left</td>
+<td>⭐</td>
+<td>Fun message per range</td>
+</tr>
+<tr>
+<td><strong>URL-based calculator</strong>: <code>/add/5/3</code> returns 8</td>
+<td>⭐</td>
+<td>A nice HTML form version</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="-pygame">🎮 Pygame</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Idea</th>
+<th>Level</th>
+<th>Level-up</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Catch the falling fruit</strong>: a basket catches objects</td>
+<td>⭐</td>
+<td>Lives ❤️❤️❤️, speed increases</td>
+</tr>
+<tr>
+<td><strong>Dodge the blocks</strong>: avoid falling obstacles, survive longer</td>
+<td>⭐</td>
+<td>High score, timer</td>
+</tr>
+<tr>
+<td><strong>Click the target</strong>: circles appear, click them fast</td>
+<td>⭐</td>
+<td>30-second timer, accuracy %</td>
+</tr>
+<tr>
+<td><strong>Two-player paddle ball</strong>: W/S vs ↑/↓</td>
+<td>⭐⭐</td>
+<td>Score to 5 wins, ball speeds up</td>
+</tr>
+<tr>
+<td><strong>Maze runner</strong>: move through walls to reach the goal</td>
+<td>⭐⭐</td>
+<td>Coins to collect, 2 levels</td>
+</tr>
+<tr>
+<td><strong>Space shooter</strong>: ship shoots bullets at falling rocks</td>
+<td>⭐⭐⭐</td>
+<td>Explosions, waves</td>
+</tr>
+<tr>
+<td><strong>Reaction-time tester</strong>: press SPACE when the screen turns green</td>
+<td>⭐</td>
+<td>Average of 5 tries</td>
+</tr>
+<tr>
+<td><strong>Typing speed game</strong>: type falling words before they land</td>
+<td>⭐⭐⭐</td>
+<td>Words per minute</td>
+</tr>
+<tr>
+<td><strong>Memory flash</strong>: remember a colour sequence</td>
+<td>⭐⭐</td>
+<td>Longer sequence each round</td>
+</tr>
+<tr>
+<td><strong>Gravity jumper</strong>: jump over obstacles (SPACE)</td>
+<td>⭐⭐</td>
+<td>Increasing speed, score</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="-before-you-leave">📤 Before you leave</h2>
+<ul class="contains-task-list">
+<li class="task-list-item enabled"><input class="task-list-item-checkbox"  type="checkbox"> Fill in your project's <code>README.md</code> (what it does, how to run it). Add a <code>screenshot.png</code> if you can.</li>
+<li class="task-list-item enabled"><input class="task-list-item-checkbox"  type="checkbox"> Final push: <code>git add -A</code> → <code>git commit -m &quot;Final&quot;</code> → <code>git push</code>. Check your repo on github.com.</li>
+<li class="task-list-item enabled"><input class="task-list-item-checkbox"  type="checkbox"> Fill in the <strong>After form</strong> (link on the board): your repo link, your project and your feedback.</li>
+</ul>
+<hr />
+<h2 id="-quick-fixes">🧯 Quick fixes</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Error</th>
+<th>Usually means</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>IndentationError</code></td>
+<td>Spaces don't line up. Every line inside an <code>if</code>, <code>for</code> or <code>def</code> needs the same indent.</td>
+</tr>
+<tr>
+<td><code>NameError: name 'x' is not defined</code></td>
+<td>Spelling mistake, or you used it before creating it</td>
+</tr>
+<tr>
+<td><code>ModuleNotFoundError</code></td>
+<td>The venv isn't active. Look for <code>(.venv)</code> in the terminal.</td>
+</tr>
+<tr>
+<td><code>TypeError: can only concatenate str</code></td>
+<td>Use an f-string: <code>f&quot;Score: {score}&quot;</code></td>
+</tr>
+<tr>
+<td>Streamlit: the value resets on every click</td>
+<td>Use <code>st.session_state</code></td>
+</tr>
+<tr>
+<td>Streamlit: <code>'method' object is not iterable</code></td>
+<td>Don't name things <code>st.session_state.items</code> / <code>.keys</code> / <code>.values</code> (those names are taken). Use <code>.entries</code>, <code>.tasks</code>, <code>.scores</code>…</td>
+</tr>
+<tr>
+<td>Streamlit: <code>StreamlitDuplicateElementId</code></td>
+<td>Two buttons or inputs have the <strong>same label</strong>. Change one label, or add <code>key=&quot;something_unique&quot;</code></td>
+</tr>
+<tr>
+<td>Flask: <code>TemplateNotFound</code></td>
+<td>The HTML file must be inside a folder named exactly <code>templates</code></td>
+</tr>
+<tr>
+<td>Flask: <code>405 Method Not Allowed</code></td>
+<td>Add <code>methods=[&quot;POST&quot;]</code> to the route</td>
+</tr>
+<tr>
+<td>Pygame window freezes / &quot;Not responding&quot;</td>
+<td>You forgot the <code>for event in pygame.event.get():</code> loop</td>
+</tr>
+<tr>
+<td>Pygame: things leave trails</td>
+<td>Call <code>screen.fill(...)</code> at the start of DRAW</td>
+</tr>
+<tr>
+<td>Pygame: nothing appears</td>
+<td>You forgot <code>pygame.display.flip()</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Good luck, and have fun building! 🚀</strong></p>
+
+</main>
+</div>
+<script>
+(function(){
+  var page=document.querySelector('main').dataset.page;
+  var K=function(k){return 'bt2:'+page+':'+k;};
+  var boxes=[].slice.call(document.querySelectorAll('main input[type=checkbox]'));
+  var prog=document.querySelector('.progress');
+  function paint(b){
+    var h=b.closest('h2'); if(h) h.classList.toggle('done',b.checked);
+    var li=b.closest('li.task-list-item'); if(li) li.classList.toggle('checked',b.checked);
+  }
+  function update(){
+    var done=boxes.filter(function(b){return b.checked;}).length;
+    prog.querySelector('.bar span').style.width=(boxes.length?done*100/boxes.length:0)+'%';
+    prog.querySelector('.count').textContent=done+' / '+boxes.length+' done';
+  }
+  boxes.forEach(function(b,i){
+    var key=b.dataset.key||('c'+i);
+    b.disabled=false; b.checked=localStorage.getItem(K(key))==='1'; paint(b);
+    b.addEventListener('change',function(){localStorage.setItem(K(key),b.checked?'1':'0');paint(b);update();});
+  });
+  if(boxes.length){prog.hidden=false;update();}
+  prog.querySelector('.reset').addEventListener('click',function(){
+    if(!confirm('Clear all ticks on this page?'))return;
+    boxes.forEach(function(b,i){b.checked=false;localStorage.removeItem(K(b.dataset.key||('c'+i)));paint(b);});update();
+  });
+  [].forEach.call(document.querySelectorAll('main pre'),function(pre){
+    var box=document.createElement('div');box.className='codebox';pre.parentNode.insertBefore(box,pre);box.appendChild(pre);
+    var btn=document.createElement('button');btn.className='copy';btn.textContent='Copy';box.appendChild(btn);
+    btn.addEventListener('click',function(){
+      var t=pre.innerText;
+      function ok(){btn.textContent='Copied!';setTimeout(function(){btn.textContent='Copy';},1500);}
+      if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(ok);}
+      else{var ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();ok();}
+    });
+  });
+  document.getElementById('menu').addEventListener('click',function(){document.querySelector('nav.side').classList.toggle('open');});
+})();
+</script>
+</body>
+</html>

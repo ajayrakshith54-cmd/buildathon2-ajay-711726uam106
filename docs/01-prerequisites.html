@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Get Ready Before You Come · Buildathon 2 · Student Guide</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--ink:#1d2433;--muted:#6b7385;--line:#e3e6ee;--brand:#2f6fed;--ok:#1d8a4a;--code:#0f1726;--codeink:#e8ecf4}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header.top{position:sticky;top:0;z-index:20;display:flex;gap:14px;align-items:center;padding:10px 18px;background:#1f2a44;color:#fff}
+header .site{font-weight:700;white-space:nowrap}
+#menu{display:none;background:none;border:0;color:#fff;font-size:22px;cursor:pointer}
+.progress{display:flex;align-items:center;gap:10px;margin-left:auto;font-size:14px}
+.progress[hidden]{display:none}
+.progress .bar{width:180px;height:10px;background:#3a4766;border-radius:6px;overflow:hidden}
+.progress .bar span{display:block;height:100%;width:0;background:#4cd08a;transition:width .3s}
+.progress button{background:none;border:1px solid #6c7aa0;color:#cfd6ea;border-radius:6px;padding:2px 8px;cursor:pointer;font-size:12px}
+.layout{display:flex;max-width:1280px;margin:0 auto}
+nav.side{width:270px;flex:none;padding:22px 14px;position:sticky;top:48px;height:calc(100vh - 48px);overflow:auto;border-right:1px solid var(--line)}
+nav.side h4{margin:16px 8px 6px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+nav.side a{display:block;padding:6px 10px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:14.5px}
+nav.side a:hover{background:#e9edf7}nav.side a.active{background:var(--brand);color:#fff}
+main{flex:1;min-width:0;padding:28px 40px 80px;max-width:940px}
+main h1{font-size:30px;line-height:1.25;margin:.2em 0 .6em}
+main h2{font-size:22px;margin:1.8em 0 .6em;padding:12px 16px;background:var(--card);border:1px solid var(--line);border-radius:12px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+main h2.todo{border-left:6px solid var(--brand)}
+main h2.done{border-left-color:var(--ok);background:#eefaf2}
+main h2.done::before{content:"✅";}
+.done-toggle{margin-left:auto;font-size:14px;font-weight:600;color:var(--muted);cursor:pointer;user-select:none;display:flex;gap:6px;align-items:center}
+.done-toggle input{width:20px;height:20px;cursor:pointer}
+main h3{font-size:18px;margin:1.5em 0 .5em}
+a{color:var(--brand)}
+.tw{overflow-x:auto;margin:1em 0}
+table{border-collapse:collapse;width:100%;background:var(--card);font-size:15px}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#eef1f8}
+code{background:#eef1f8;padding:1px 6px;border-radius:5px;font-size:.92em}
+.codebox{position:relative;margin:1em 0}
+pre{background:var(--code);color:var(--codeink);padding:16px 18px;border-radius:12px;overflow-x:auto;font-size:14px;line-height:1.55;margin:0}
+pre code{background:none;padding:0;color:inherit;font-size:inherit}
+pre .cm{color:#8fa0bf;font-style:italic}
+.copy{position:absolute;top:8px;right:8px;background:#2b3a5c;color:#fff;border:0;border-radius:6px;padding:4px 10px;font-size:12px;cursor:pointer;opacity:.85}
+.copy:hover{opacity:1}
+details{margin:.6em 0 1.2em;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 14px}
+details summary{cursor:pointer;color:var(--brand);font-weight:600}
+details[open] summary{margin-bottom:8px}
+blockquote{margin:1em 0;padding:10px 16px;background:#fff8e6;border-left:5px solid #f0b400;border-radius:8px}
+blockquote p{margin:.3em 0}
+li.task-list-item{list-style:none;margin-left:-1.4em}
+li.task-list-item input,input.cell-check{width:18px;height:18px;vertical-align:-3px;margin-right:8px;cursor:pointer}
+li.task-list-item.checked{color:var(--muted);text-decoration:line-through}
+hr{border:0;border-top:1px solid var(--line);margin:2em 0}
+@media (max-width:900px){
+  #menu{display:block}.progress .bar{width:90px}
+  nav.side{position:fixed;left:0;top:48px;background:var(--bg);z-index:15;transform:translateX(-100%);transition:transform .2s;box-shadow:4px 0 16px rgba(0,0,0,.1)}
+  nav.side.open{transform:none}
+  main{padding:18px 16px 60px}main h1{font-size:24px}main h2{font-size:19px}
+}
+@media print{header.top,nav.side,.copy,.done-toggle{display:none}main{padding:0}}
+</style>
+</head>
+<body>
+<header class="top">
+  <button id="menu" aria-label="Menu">☰</button>
+  <span class="site">Buildathon 2 · Student Guide</span>
+  <div class="progress" hidden><div class="bar"><span></span></div><b class="count"></b><button class="reset">Reset</button></div>
+</header>
+<div class="layout">
+<nav class="side"><h4>Start</h4>
+<a href="index.html">Buildathon 2: Student Kit</a>
+<a href="01-prerequisites.html" class="active">Get Ready Before You Come</a>
+<a href="04-ai-tutor-guide.html">Your AI Tutor Starts Here</a>
+<h4>Learn (type-along)</h4>
+<a href="learn-session-1-streamlit.html">Session 1 · Streamlit: BMI Calculator</a>
+<a href="learn-session-2-flask.html">Session 2 · Flask: Guestbook website</a>
+<a href="learn-session-3-pygame.html">Session 3 · Pygame: Catch the Ball</a>
+<h4>Slides</h4>
+<a href="slides/streamlit-slides.html">🖥️ Streamlit slides</a>
+<a href="slides/flask-slides.html">🖥️ Flask slides</a>
+<a href="slides/pygame-slides.html">🖥️ Pygame slides</a>
+<h4>Practice</h4>
+<a href="03-practice.html">Buildathon 2: Practice Exercises</a>
+<h4>Event day</h4>
+<a href="02-buildathon-day-guide.html">Event Day</a></nav>
+<main data-page="01-prerequisites">
+<h1 id="get-ready-before-you-come">Get Ready Before You Come</h1>
+<blockquote>
+<p><strong>Do this at home, before your Buildathon day.</strong> About 1½ hours, once.
+You do the first 5 short steps. Then your <strong>AI tutor</strong> takes you through the rest, one step at a time.</p>
+</blockquote>
+<hr />
+<h2 id="-your-to-do-list">✅ Your to-do list</h2>
+<ol>
+<li><a href="#step-1-make-a-github-account">GitHub account</a></li>
+<li><a href="#step-2-install-git-and-antigravity">Git + Antigravity installed</a></li>
+<li><a href="#step-3-fork-the-kit">Your own copy of the kit (fork)</a> ⭐ the most important step</li>
+<li><a href="#step-4-open-your-copy-in-antigravity">Your copy open in Antigravity</a></li>
+<li><a href="#step-5-switch-on-your-ai-tutor">AI tutor switched on</a></li>
+<li><a href="#step-6-say-hi-to-your-ai-tutor">Say <strong>hi</strong> to your AI tutor</a></li>
+</ol>
+<p>Stuck before the AI tutor works? Ask any AI in your browser (send a screenshot), or post the screenshot in your class group.</p>
+<hr />
+<h2 id="step-1-make-a-github-account" class="todo">Step 1: Make a GitHub account<label class="done-toggle"><input type="checkbox" data-key="h-step-1-make-a-github-account"> Done</label></h2>
+<p>GitHub keeps your code online. Your work at Buildathon 2 is saved there.</p>
+<ul>
+<li>Sign up at <strong>https://github.com/signup</strong> with your college email.</li>
+<li>Pick a simple username, like <code>priya-k</code>.</li>
+</ul>
+<hr />
+<h2 id="step-2-install-git-and-antigravity" class="todo">Step 2: Install Git and Antigravity<label class="done-toggle"><input type="checkbox" data-key="h-step-2-install-git-and-antigravity"> Done</label></h2>
+<ul>
+<li><strong>Git</strong> (saves and uploads your code): <strong>https://git-scm.com/downloads</strong>. Click <strong>Next</strong> on every screen.</li>
+<li><strong>Google Antigravity</strong> (where you write code, with a free AI tutor inside): <strong>https://antigravity.google/</strong>. Install it and sign in with your <strong>Google (Gmail) account</strong>.
+<ul>
+<li>When it asks how the agent should work, pick <strong>Review-driven development</strong>, so it asks you before it runs anything.</li>
+<li>In <strong>Settings</strong>, switch <strong>off</strong> <em>Autocomplete</em> / <em>Tab</em> suggestions. You write your own code.</li>
+</ul>
+</li>
+</ul>
+<p><em>Can't use Antigravity? Use <strong>VS Code + GitHub Copilot</strong> instead: see <a href="04-ai-tutor-guide.html#using-vs-code--copilot-instead">Your AI tutor starts here</a>. Its free plan has fewer messages.</em></p>
+<hr />
+<h2 id="step-3-fork-the-kit" class="todo">Step 3: Fork the kit<label class="done-toggle"><input type="checkbox" data-key="h-step-3-fork-the-kit"> Done</label></h2>
+<p><strong>Fork</strong> = make <strong>your own copy</strong> of the kit on <strong>your</strong> GitHub. Everything you build is saved there, and that is how your trainers see your work. ⚠️ Don't just clone or download the kit: <strong>fork it first.</strong></p>
+<ol>
+<li>Open the kit link your trainer shared: <code>https://github.com/jeevatrippy/buildathon2-2026-student</code> (sign in to GitHub).</li>
+<li>Click <strong>Fork</strong> (top right).</li>
+<li><strong>Repository name:</strong> <code>buildathon2-name-regno</code>: your first name and your <strong>register number</strong>, small letters, no spaces. For example <code>buildathon2-priya-711726ucs101</code>. Click <strong>Create fork</strong>.</li>
+<li>✅ The page now shows <strong><code>your-username/buildathon2-name-regno</code></strong> and, under it, <em>forked from jeevatrippy/buildathon2-2026-student</em>. Copy this page's link from the address bar.</li>
+</ol>
+<hr />
+<h2 id="step-4-open-your-copy-in-antigravity" class="todo">Step 4: Open your copy in Antigravity<label class="done-toggle"><input type="checkbox" data-key="h-step-4-open-your-copy-in-antigravity"> Done</label></h2>
+<ol>
+<li>Open Antigravity. Click the <strong>Source Control</strong> icon on the left, then <strong>Clone Repository</strong>.</li>
+<li>Paste <strong>your fork's link</strong> from Step 3 (the one with <strong>your</strong> username), and press Enter.</li>
+<li>Choose a place to save it (for example <strong>Documents</strong>), then click <strong>Open</strong>.</li>
+<li>If it asks <strong>&quot;Do you trust the authors?&quot;</strong>, click <strong>Yes, I trust</strong>.</li>
+</ol>
+<p>✅ On the left you see <code>AGENTS.md</code>, <code>learn</code>, <code>practice</code> and the <code>project-…</code> folders.</p>
+<blockquote>
+<p>⚠️ Always open this <strong>main</strong> folder (<code>buildathon2-name-regno</code>). Your AI tutor only knows its rules there.</p>
+</blockquote>
+<hr />
+<h2 id="step-5-switch-on-your-ai-tutor" class="todo">Step 5: Switch on your AI tutor<label class="done-toggle"><input type="checkbox" data-key="h-step-5-switch-on-your-ai-tutor"> Done</label></h2>
+<ol>
+<li><strong>With your kit folder open</strong> (Step 4), open the <strong>Agent</strong> panel on the right (<code>Ctrl+L</code>, Mac <code>Cmd+L</code>).</li>
+<li>Start a <strong>new conversation</strong>.</li>
+</ol>
+<hr />
+<h2 id="step-6-say-hi-to-your-ai-tutor" class="todo">Step 6: Say hi to your AI tutor<label class="done-toggle"><input type="checkbox" data-key="h-step-6-say-hi-to-your-ai-tutor"> Done</label></h2>
+<p>Type anything, for example <code>hi</code> (or <code>Start my setup</code>):</p>
+<pre><code class="language-text">hi
+</code></pre>
+<p>Your tutor first asks which <strong>language</strong> you like (English, Tanglish…). Then it <strong>checks your kit</strong> (your fork first, then <code>check_setup.py</code>) and guides you through what's missing, <strong>one step at a time</strong>:</p>
+<ul class="contains-task-list">
+<li class="task-list-item enabled"><input class="task-list-item-checkbox"  type="checkbox"> Your fork has the right name</li>
+<li class="task-list-item enabled"><input class="task-list-item-checkbox"  type="checkbox"> Install Python 3.12</li>
+<li class="task-list-item enabled"><input class="task-list-item-checkbox"  type="checkbox"> Tell Git your name and email</li>
+<li class="task-list-item enabled"><input class="task-list-item-checkbox"  type="checkbox"> Make a <code>.venv</code> and install Streamlit, Flask and Pygame</li>
+<li class="task-list-item enabled"><input class="task-list-item-checkbox"  type="checkbox"> Run the 3 project folders once</li>
+<li class="task-list-item enabled"><input class="task-list-item-checkbox"  type="checkbox"> Push your first change to GitHub</li>
+<li class="task-list-item enabled"><input class="task-list-item-checkbox"  type="checkbox"> <code>check_setup.py</code> says <strong>ALL GOOD</strong></li>
+<li class="task-list-item enabled"><input class="task-list-item-checkbox"  type="checkbox"> Fill in the <strong>Before form</strong> (link in your class group)</li>
+</ul>
+<p>It shows you each command and what it does. <strong>You type it</strong> and tell it what happened. New to all this? It can offer to <strong>do the setup for you</strong>, explaining each step.</p>
+<p>When you see <strong>ALL GOOD</strong>, it tells you what's next. Before your day: nothing! <strong>No homework</strong>, just come on your day.</p>
+<p>Coming back later? Open a new chat and say <strong>hi</strong> again: it checks and carries on from where you stopped.</p>
+<hr />
+<h2 id="bring-on-the-day">Bring on the day</h2>
+<ul>
+<li>💻 Laptop + charger, with <strong>ALL GOOD</strong> from <code>check_setup.py</code></li>
+<li>🔑 Your GitHub login (check it works the day before)</li>
+<li>🛠️ Setup not working? Write it in the Before form and come <strong>30 minutes early</strong>.</li>
+</ul>
+
+</main>
+</div>
+<script>
+(function(){
+  var page=document.querySelector('main').dataset.page;
+  var K=function(k){return 'bt2:'+page+':'+k;};
+  var boxes=[].slice.call(document.querySelectorAll('main input[type=checkbox]'));
+  var prog=document.querySelector('.progress');
+  function paint(b){
+    var h=b.closest('h2'); if(h) h.classList.toggle('done',b.checked);
+    var li=b.closest('li.task-list-item'); if(li) li.classList.toggle('checked',b.checked);
+  }
+  function update(){
+    var done=boxes.filter(function(b){return b.checked;}).length;
+    prog.querySelector('.bar span').style.width=(boxes.length?done*100/boxes.length:0)+'%';
+    prog.querySelector('.count').textContent=done+' / '+boxes.length+' done';
+  }
+  boxes.forEach(function(b,i){
+    var key=b.dataset.key||('c'+i);
+    b.disabled=false; b.checked=localStorage.getItem(K(key))==='1'; paint(b);
+    b.addEventListener('change',function(){localStorage.setItem(K(key),b.checked?'1':'0');paint(b);update();});
+  });
+  if(boxes.length){prog.hidden=false;update();}
+  prog.querySelector('.reset').addEventListener('click',function(){
+    if(!confirm('Clear all ticks on this page?'))return;
+    boxes.forEach(function(b,i){b.checked=false;localStorage.removeItem(K(b.dataset.key||('c'+i)));paint(b);});update();
+  });
+  [].forEach.call(document.querySelectorAll('main pre'),function(pre){
+    var box=document.createElement('div');box.className='codebox';pre.parentNode.insertBefore(box,pre);box.appendChild(pre);
+    var btn=document.createElement('button');btn.className='copy';btn.textContent='Copy';box.appendChild(btn);
+    btn.addEventListener('click',function(){
+      var t=pre.innerText;
+      function ok(){btn.textContent='Copied!';setTimeout(function(){btn.textContent='Copy';},1500);}
+      if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(ok);}
+      else{var ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();ok();}
+    });
+  });
+  document.getElementById('menu').addEventListener('click',function(){document.querySelector('nav.side').classList.toggle('open');});
+})();
+</script>
+</body>
+</html>

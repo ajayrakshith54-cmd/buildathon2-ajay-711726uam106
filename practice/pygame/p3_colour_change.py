@@ -1,0 +1,16 @@
+"""
+🔴 HARD · Exercise P3: Colour change
+Task: the background changes to a random colour each time you press SPACE.
+
+1. Copy the code from 03-PRACTICE.md, Exercise P3, below this box, and read "How it works".
+2. Run it (terminal in the practice/pygame folder):
+       python p3_colour_change.py
+   Close the window to stop.
+3. "Your turn": add the R / G / B keys from the guide, so this file shows YOUR work.
+4. Push your practice (see the end of 03-PRACTICE.md).
+"""
+import random
+
+import pygame
+
+# Put the code from the guide here.

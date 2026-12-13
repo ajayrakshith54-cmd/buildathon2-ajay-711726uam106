@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buildathon 2: Practice Exercises · Buildathon 2 · Student Guide</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--ink:#1d2433;--muted:#6b7385;--line:#e3e6ee;--brand:#2f6fed;--ok:#1d8a4a;--code:#0f1726;--codeink:#e8ecf4}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header.top{position:sticky;top:0;z-index:20;display:flex;gap:14px;align-items:center;padding:10px 18px;background:#1f2a44;color:#fff}
+header .site{font-weight:700;white-space:nowrap}
+#menu{display:none;background:none;border:0;color:#fff;font-size:22px;cursor:pointer}
+.progress{display:flex;align-items:center;gap:10px;margin-left:auto;font-size:14px}
+.progress[hidden]{display:none}
+.progress .bar{width:180px;height:10px;background:#3a4766;border-radius:6px;overflow:hidden}
+.progress .bar span{display:block;height:100%;width:0;background:#4cd08a;transition:width .3s}
+.progress button{background:none;border:1px solid #6c7aa0;color:#cfd6ea;border-radius:6px;padding:2px 8px;cursor:pointer;font-size:12px}
+.layout{display:flex;max-width:1280px;margin:0 auto}
+nav.side{width:270px;flex:none;padding:22px 14px;position:sticky;top:48px;height:calc(100vh - 48px);overflow:auto;border-right:1px solid var(--line)}
+nav.side h4{margin:16px 8px 6px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+nav.side a{display:block;padding:6px 10px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:14.5px}
+nav.side a:hover{background:#e9edf7}nav.side a.active{background:var(--brand);color:#fff}
+main{flex:1;min-width:0;padding:28px 40px 80px;max-width:940px}
+main h1{font-size:30px;line-height:1.25;margin:.2em 0 .6em}
+main h2{font-size:22px;margin:1.8em 0 .6em;padding:12px 16px;background:var(--card);border:1px solid var(--line);border-radius:12px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+main h2.todo{border-left:6px solid var(--brand)}
+main h2.done{border-left-color:var(--ok);background:#eefaf2}
+main h2.done::before{content:"✅";}
+.done-toggle{margin-left:auto;font-size:14px;font-weight:600;color:var(--muted);cursor:pointer;user-select:none;display:flex;gap:6px;align-items:center}
+.done-toggle input{width:20px;height:20px;cursor:pointer}
+main h3{font-size:18px;margin:1.5em 0 .5em}
+a{color:var(--brand)}
+.tw{overflow-x:auto;margin:1em 0}
+table{border-collapse:collapse;width:100%;background:var(--card);font-size:15px}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#eef1f8}
+code{background:#eef1f8;padding:1px 6px;border-radius:5px;font-size:.92em}
+.codebox{position:relative;margin:1em 0}
+pre{background:var(--code);color:var(--codeink);padding:16px 18px;border-radius:12px;overflow-x:auto;font-size:14px;line-height:1.55;margin:0}
+pre code{background:none;padding:0;color:inherit;font-size:inherit}
+pre .cm{color:#8fa0bf;font-style:italic}
+.copy{position:absolute;top:8px;right:8px;background:#2b3a5c;color:#fff;border:0;border-radius:6px;padding:4px 10px;font-size:12px;cursor:pointer;opacity:.85}
+.copy:hover{opacity:1}
+details{margin:.6em 0 1.2em;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 14px}
+details summary{cursor:pointer;color:var(--brand);font-weight:600}
+details[open] summary{margin-bottom:8px}
+blockquote{margin:1em 0;padding:10px 16px;background:#fff8e6;border-left:5px solid #f0b400;border-radius:8px}
+blockquote p{margin:.3em 0}
+li.task-list-item{list-style:none;margin-left:-1.4em}
+li.task-list-item input,input.cell-check{width:18px;height:18px;vertical-align:-3px;margin-right:8px;cursor:pointer}
+li.task-list-item.checked{color:var(--muted);text-decoration:line-through}
+hr{border:0;border-top:1px solid var(--line);margin:2em 0}
+@media (max-width:900px){
+  #menu{display:block}.progress .bar{width:90px}
+  nav.side{position:fixed;left:0;top:48px;background:var(--bg);z-index:15;transform:translateX(-100%);transition:transform .2s;box-shadow:4px 0 16px rgba(0,0,0,.1)}
+  nav.side.open{transform:none}
+  main{padding:18px 16px 60px}main h1{font-size:24px}main h2{font-size:19px}
+}
+@media print{header.top,nav.side,.copy,.done-toggle{display:none}main{padding:0}}
+</style>
+</head>
+<body>
+<header class="top">
+  <button id="menu" aria-label="Menu">☰</button>
+  <span class="site">Buildathon 2 · Student Guide</span>
+  <div class="progress" hidden><div class="bar"><span></span></div><b class="count"></b><button class="reset">Reset</button></div>
+</header>
+<div class="layout">
+<nav class="side"><h4>Start</h4>
+<a href="index.html">Buildathon 2: Student Kit</a>
+<a href="01-prerequisites.html">Get Ready Before You Come</a>
+<a href="04-ai-tutor-guide.html">Your AI Tutor Starts Here</a>
+<h4>Learn (type-along)</h4>
+<a href="learn-session-1-streamlit.html">Session 1 · Streamlit: BMI Calculator</a>
+<a href="learn-session-2-flask.html">Session 2 · Flask: Guestbook website</a>
+<a href="learn-session-3-pygame.html">Session 3 · Pygame: Catch the Ball</a>
+<h4>Slides</h4>
+<a href="slides/streamlit-slides.html">🖥️ Streamlit slides</a>
+<a href="slides/flask-slides.html">🖥️ Flask slides</a>
+<a href="slides/pygame-slides.html">🖥️ Pygame slides</a>
+<h4>Practice</h4>
+<a href="03-practice.html" class="active">Buildathon 2: Practice Exercises</a>
+<h4>Event day</h4>
+<a href="02-buildathon-day-guide.html">Event Day</a></nav>
+<main data-page="03-practice">
+<h1 id="buildathon-2-practice-exercises">Buildathon 2: Practice Exercises</h1>
+<blockquote>
+<p><strong>Optional, with bonus points ⭐.</strong> The <strong>sessions are a must</strong> (you type along with your trainer in <code>session1/</code>–<code>session3/</code>). Practice is <strong>extra</strong>: every exercise you finish and push to your fork earns <strong>bonus points</strong>.
+<strong>When:</strong> after a session if you have time, or <strong>after the Buildathon</strong>. No homework before the event: only <em>Get ready</em>.
+<strong>Where:</strong> in the <strong><code>practice/</code></strong> folder of your repo. Every exercise already has its own file.
+<strong>Then:</strong> <strong>push your practice</strong> (see the end of this page). Your trainer can see it on GitHub.</p>
+</blockquote>
+<h2 id="how-the-levels-work">How the levels work</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Level</th>
+<th>What you get</th>
+<th>What you do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>🟢 <strong>Easy</strong></td>
+<td>The <strong>full code</strong> below</td>
+<td><strong>Type</strong> it (don't paste: typing is how you learn), run it, then do <strong>&quot;Your turn&quot;</strong></td>
+</tr>
+<tr>
+<td>🟡 <strong>Medium</strong></td>
+<td>A <strong>starter file</strong> with <strong>TODO hints</strong>. <strong>No solution!</strong></td>
+<td><strong>Write it yourself</strong>, one TODO at a time. Stuck? Ask your AI tutor for <strong>one hint</strong></td>
+</tr>
+<tr>
+<td>🔴 <strong>Hard</strong></td>
+<td>The <strong>full code</strong> + <strong>&quot;How it works&quot;</strong></td>
+<td>Copy it, read how it works, run it, then do <strong>&quot;Your turn&quot;</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>&quot;Your turn&quot;</strong> is a small change you make yourself. It's what makes the file <strong>yours</strong>.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>🟢 Easy</th>
+<th>🟡 Medium</th>
+<th>🔴 Hard</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>⚡ Streamlit</td>
+<td><code>practice/streamlit/s1_greeter.py</code></td>
+<td><code>practice/streamlit/s2_marks.py</code></td>
+<td><code>practice/streamlit/s3_counter.py</code></td>
+</tr>
+<tr>
+<td>🌐 Flask</td>
+<td><code>practice/flask/f1_two_pages/app.py</code></td>
+<td><code>practice/flask/f2_square/app.py</code></td>
+<td><code>practice/flask/f3_food_form/app.py</code> + <code>templates/food.html</code></td>
+</tr>
+<tr>
+<td>🎮 Pygame</td>
+<td><code>practice/pygame/p1_bounce.py</code></td>
+<td><code>practice/pygame/p2_click_counter.py</code></td>
+<td><code>practice/pygame/p3_colour_change.py</code></td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="-streamlit">⚡ Streamlit</h2>
+<pre><code class="language-powershell"><span class="cm"># Go into the Streamlit practice folder (from the main repo folder)</span>
+cd practice/streamlit
+</code></pre>
+<h3 id="-exercise-s1-greeter-easy">🟢 Exercise S1: Greeter (Easy)</h3>
+<p>A name box + a language dropdown (English / Tamil / Hindi). The button shows a greeting in the chosen language.</p>
+<p><strong>File:</strong> <code>practice/streamlit/s1_greeter.py</code> · <strong>Type this:</strong></p>
+<pre><code class="language-python">import streamlit as st
+
+st.title(&quot;👋 Greeter&quot;)
+
+greetings = {&quot;English&quot;: &quot;Hello&quot;, &quot;Tamil&quot;: &quot;Vanakkam&quot;, &quot;Hindi&quot;: &quot;Namaste&quot;}
+
+name = st.text_input(&quot;Your name&quot;)
+language = st.selectbox(&quot;Language&quot;, list(greetings.keys()))
+
+if st.button(&quot;Greet me&quot;):
+    if name:
+        st.success(f&quot;{greetings[language]}, {name}! 🙏&quot;)
+    else:
+        st.warning(&quot;Please type your name first.&quot;)
+</code></pre>
+<pre><code class="language-powershell"><span class="cm"># Run it. It opens in the browser (Ctrl+C in the terminal to stop)</span>
+streamlit run s1_greeter.py
+</code></pre>
+<p><strong>✏️ Your turn:</strong> add a 4th language, and <code>st.balloons()</code> after the greeting.</p>
+<h3 id="-exercise-s2-marks-table-medium">🟡 Exercise S2: Marks table (Medium)</h3>
+<p>Three number inputs (Maths, Physics, Chemistry). Show the <strong>average</strong> with <code>st.metric</code> and a <strong>bar chart</strong> of the marks.</p>
+<p><strong>File:</strong> <code>practice/streamlit/s2_marks.py</code>. The starter code runs already. <strong>Follow the TODOs in the file.</strong></p>
+<pre><code class="language-powershell"><span class="cm"># Run the starter. Keep it running: save the file after each TODO and watch the page update</span>
+streamlit run s2_marks.py
+</code></pre>
+<p><strong>✅ It works when:</strong> you see 3 number boxes side by side, an &quot;Average&quot; number that changes when you change a mark, and a bar chart with 3 bars.</p>
+<blockquote>
+<p>🤖 <strong>Stuck?</strong> Ask your AI tutor: <em>&quot;I'm on TODO 2 of practice S2. Here's my code: (paste). Give me one hint, not the answer.&quot;</em></p>
+</blockquote>
+<h3 id="-exercise-s3-counter-with-reset-hard">🔴 Exercise S3: Counter with reset (Hard)</h3>
+<p>Two buttons, <strong>+1</strong> and <strong>Reset</strong>. The count must <strong>not</strong> reset by itself when you click.</p>
+<p><strong>File:</strong> <code>practice/streamlit/s3_counter.py</code> · <strong>Copy this:</strong></p>
+<pre><code class="language-python">import streamlit as st
+
+st.title(&quot;🔢 Counter&quot;)
+
+if &quot;count&quot; not in st.session_state:      # only on the very first run
+    st.session_state.count = 0
+
+col1, col2 = st.columns(2)
+if col1.button(&quot;+1&quot;):
+    st.session_state.count += 1
+if col2.button(&quot;Reset&quot;):
+    st.session_state.count = 0
+
+st.metric(&quot;Count&quot;, st.session_state.count)
+</code></pre>
+<pre><code class="language-powershell"><span class="cm"># Run it</span>
+streamlit run s3_counter.py
+</code></pre>
+<p><strong>🧠 How it works:</strong></p>
+<ul>
+<li>Streamlit <strong>reruns the whole file</strong> on every click. A normal variable like <code>count = 0</code> would go back to 0 every time.</li>
+<li><code>st.session_state</code> is Streamlit's <strong>memory</strong>: what you store there survives the reruns.</li>
+<li><code>if &quot;count&quot; not in st.session_state:</code> is only true on the very <strong>first</strong> run, so the count starts at 0 only once.</li>
+<li>Each button is <code>True</code> only in the run right after it was clicked, so <code>+= 1</code> happens once per click.</li>
+</ul>
+<p><strong>✏️ Your turn:</strong> add a <strong>−1</strong> button that never goes below 0. <em>(Hint: only subtract if the count is more than 0.)</em></p>
+<hr />
+<h2 id="-flask">🌐 Flask</h2>
+<p>Each Flask exercise has its <strong>own folder</strong> with its own <code>app.py</code>. Run it from inside that folder, then open <strong>http://127.0.0.1:8000</strong>. Stop it with <code>Ctrl+C</code> before you start the next one.</p>
+<h3 id="-exercise-f1-two-pages-easy">🟢 Exercise F1: Two pages (Easy)</h3>
+<p>Pages <code>/</code> and <code>/about</code>, each with a link to the other.</p>
+<p><strong>File:</strong> <code>practice/flask/f1_two_pages/app.py</code> · <strong>Type the two routes</strong> where the file says so:</p>
+<pre><code class="language-python">@app.route(&quot;/&quot;)
+def home():
+    return &quot;&lt;h1&gt;Home&lt;/h1&gt;&lt;p&gt;Welcome!&lt;/p&gt;&lt;a href='/about'&gt;About me&lt;/a&gt;&quot;
+
+
+@app.route(&quot;/about&quot;)
+def about():
+    return &quot;&lt;h1&gt;About&lt;/h1&gt;&lt;p&gt;I am learning Flask.&lt;/p&gt;&lt;a href='/'&gt;Home&lt;/a&gt;&quot;
+</code></pre>
+<pre><code class="language-powershell"><span class="cm"># Go into the exercise folder (from the main repo folder), then start the server</span>
+cd practice/flask/f1_two_pages
+python app.py
+</code></pre>
+<p><strong>✏️ Your turn:</strong> add a third page, <code>/hobbies</code>, and link to it from the home page.</p>
+<h3 id="-exercise-f2-square-of-a-number-medium">🟡 Exercise F2: Square of a number (Medium)</h3>
+<p>Visiting <code>/square/7</code> shows <code>7 × 7 = 49</code>. Any number should work.</p>
+<p><strong>File:</strong> <code>practice/flask/f2_square/app.py</code>. The home page works already. <strong>Follow the TODOs in the file.</strong></p>
+<pre><code class="language-powershell"><span class="cm"># Go into the exercise folder (from the main repo folder), then start the server</span>
+cd practice/flask/f2_square
+python app.py
+</code></pre>
+<p><strong>✅ It works when:</strong> <code>/square/7</code> shows <code>7 × 7 = 49</code>, <code>/square/12</code> shows <code>12 × 12 = 144</code>, and there's a link back home.</p>
+<blockquote>
+<p>🤖 <strong>Stuck?</strong> Ask your AI tutor: <em>&quot;I'm on TODO 1 of practice F2. Here's my code: (paste). Give me one hint, not the answer.&quot;</em></p>
+</blockquote>
+<h3 id="-exercise-f3-favourite-food-form-hard">🔴 Exercise F3: Favourite food form (Hard)</h3>
+<p>A page with a form asking for your favourite food. After you submit, it shows <em>&quot;Nice, biryani is tasty!&quot;</em>. It uses a <strong>template</strong>.</p>
+<p><strong>Files:</strong> <code>practice/flask/f3_food_form/app.py</code> and <code>practice/flask/f3_food_form/templates/food.html</code> · <strong>Copy these:</strong></p>
+<p><code>app.py</code>:</p>
+<pre><code class="language-python">from flask import Flask, render_template, request
+
+app = Flask(__name__)
+
+
+@app.route(&quot;/&quot;, methods=[&quot;GET&quot;, &quot;POST&quot;])
+def home():
+    food = None
+    if request.method == &quot;POST&quot;:
+        food = request.form.get(&quot;food&quot;, &quot;&quot;).strip()
+    return render_template(&quot;food.html&quot;, food=food)
+
+
+if __name__ == &quot;__main__&quot;:
+    app.run(debug=True, port=8000)
+</code></pre>
+<p><code>templates/food.html</code>:</p>
+<pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+&lt;head&gt;&lt;title&gt;Favourite food&lt;/title&gt;&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;🍛 Favourite food&lt;/h1&gt;
+
+  &lt;form method=&quot;post&quot;&gt;
+    &lt;input name=&quot;food&quot; placeholder=&quot;Your favourite food&quot; required&gt;
+    &lt;button type=&quot;submit&quot;&gt;Tell me&lt;/button&gt;
+  &lt;/form&gt;
+
+  {% if food %}
+    &lt;p&gt;Nice, &lt;strong&gt;{{ food }}&lt;/strong&gt; is tasty!&lt;/p&gt;
+  {% endif %}
+&lt;/body&gt;
+&lt;/html&gt;
+</code></pre>
+<pre><code class="language-powershell"><span class="cm"># Go into the exercise folder (from the main repo folder), then start the server</span>
+cd practice/flask/f3_food_form
+python app.py
+</code></pre>
+<p><strong>🧠 How it works:</strong></p>
+<ul>
+<li>The <strong>same URL</strong> <code>/</code> does two jobs. <strong>GET</strong> (you open the page): <code>food</code> stays <code>None</code>, so you see only the form. <strong>POST</strong> (you click the button): <code>food</code> gets what you typed.</li>
+<li><code>methods=[&quot;GET&quot;, &quot;POST&quot;]</code> lets the route accept both. Without <code>&quot;POST&quot;</code>, clicking the button gives <strong>405 Method Not Allowed</strong>.</li>
+<li><code>request.form.get(&quot;food&quot;, &quot;&quot;)</code> reads the box with <code>name=&quot;food&quot;</code>. The two names must match.</li>
+<li><code>render_template</code> sends <code>food.html</code> and gives it the variable <code>food</code>. In the HTML, <code>{% if food %}</code> shows the message only after a submit, and <code>{{ food }}</code> prints the value.</li>
+</ul>
+<p><strong>✏️ Your turn:</strong> add a dropdown for <em>breakfast / lunch / dinner</em> (<code>&lt;select name=&quot;meal&quot;&gt;</code>) and show it in the message: <em>&quot;Nice, biryani for lunch!&quot;</em></p>
+<hr />
+<h2 id="-pygame">🎮 Pygame</h2>
+<pre><code class="language-powershell"><span class="cm"># Go into the Pygame practice folder (from the main repo folder). Close the game window to stop a game</span>
+cd practice/pygame
+</code></pre>
+<h3 id="-exercise-p1-bouncing-ball-easy">🟢 Exercise P1: Bouncing ball (Easy)</h3>
+<p>A ball moves diagonally and <strong>bounces</strong> off all 4 walls.</p>
+<p><strong>File:</strong> <code>practice/pygame/p1_bounce.py</code> · <strong>Type this</strong> (after the <code>import pygame</code> line):</p>
+<pre><code class="language-python">pygame.init()
+WIDTH, HEIGHT = 800, 600
+screen = pygame.display.set_mode((WIDTH, HEIGHT))
+pygame.display.set_caption(&quot;Bouncing Ball&quot;)
+clock = pygame.time.Clock()
+
+ball = pygame.Rect(100, 100, 40, 40)
+dx, dy = 5, 4                        # speed in x and y
+
+running = True
+while running:
+    for event in pygame.event.get():
+        if event.type == pygame.QUIT:
+            running = False
+
+    ball.x += dx
+    ball.y += dy
+    if ball.left &lt;= 0 or ball.right &gt;= WIDTH:
+        dx = -dx                     # bounce off left/right walls
+    if ball.top &lt;= 0 or ball.bottom &gt;= HEIGHT:
+        dy = -dy                     # bounce off top/bottom walls
+
+    screen.fill((20, 20, 35))
+    pygame.draw.ellipse(screen, (255, 200, 0), ball)
+    pygame.display.flip()
+    clock.tick(60)
+
+pygame.quit()
+</code></pre>
+<pre><code class="language-powershell"><span class="cm"># Run it</span>
+python p1_bounce.py
+</code></pre>
+<p><strong>✏️ Your turn:</strong> make the ball bigger and faster, and give it your favourite colour.</p>
+<h3 id="-exercise-p2-click-counter-medium">🟡 Exercise P2: Click counter (Medium)</h3>
+<p>Count mouse clicks anywhere in the window, and show the count as text in the middle.</p>
+<p><strong>File:</strong> <code>practice/pygame/p2_click_counter.py</code>. The window opens already. <strong>Follow the TODOs in the file.</strong></p>
+<pre><code class="language-powershell"><span class="cm"># Run the starter, then run it again after each TODO</span>
+python p2_click_counter.py
+</code></pre>
+<p><strong>✅ It works when:</strong> the window shows &quot;Clicks: 0&quot; in the middle, and the number goes up by exactly 1 for every click.</p>
+<blockquote>
+<p>🤖 <strong>Stuck?</strong> Ask your AI tutor: <em>&quot;I'm on TODO 1 of practice P2. Here's my code: (paste). Give me one hint, not the answer.&quot;</em></p>
+</blockquote>
+<h3 id="-exercise-p3-colour-change-hard">🔴 Exercise P3: Colour change (Hard)</h3>
+<p>The background changes to a random colour each time you press <strong>SPACE</strong>.</p>
+<p><strong>File:</strong> <code>practice/pygame/p3_colour_change.py</code> · <strong>Copy this</strong> (after the two <code>import</code> lines):</p>
+<pre><code class="language-python">pygame.init()
+screen = pygame.display.set_mode((800, 600))
+pygame.display.set_caption(&quot;Press SPACE&quot;)
+clock = pygame.time.Clock()
+
+color = (30, 30, 46)
+
+running = True
+while running:
+    for event in pygame.event.get():
+        if event.type == pygame.QUIT:
+            running = False
+        if event.type == pygame.KEYDOWN and event.key == pygame.K_SPACE:
+            color = (random.randint(0, 255), random.randint(0, 255), random.randint(0, 255))
+
+    screen.fill(color)
+    pygame.display.flip()
+    clock.tick(60)
+
+pygame.quit()
+</code></pre>
+<pre><code class="language-powershell"><span class="cm"># Run it</span>
+python p3_colour_change.py
+</code></pre>
+<p><strong>🧠 How it works:</strong></p>
+<ul>
+<li><code>color</code> is a variable that holds (Red, Green, Blue). The DRAW part fills the screen with whatever is in it, 60 times a second.</li>
+<li><code>KEYDOWN</code> happens <strong>once per key press</strong>. That's why one press = one new colour. (<code>pygame.key.get_pressed()</code> would change it 60 times a second while you hold the key.)</li>
+<li><code>event.key == pygame.K_SPACE</code> checks <strong>which</strong> key it was.</li>
+<li><code>random.randint(0, 255)</code> picks a random number for each of R, G and B.</li>
+</ul>
+<p><strong>✏️ Your turn:</strong> press <strong>R</strong> for red, <strong>G</strong> for green, <strong>B</strong> for blue. <em>(Hint: <code>pygame.K_r</code> is the R key.)</em></p>
+<hr />
+<h2 id="-push-your-practice">📤 Push your practice</h2>
+<p>Stop any running app first. These commands work from <strong>any folder inside your repo</strong>:</p>
+<pre><code class="language-powershell"><span class="cm"># Add all your changed files to the next snapshot</span>
+git add -A
+
+<span class="cm"># Save the snapshot with a message</span>
+git commit -m &quot;Practice: Streamlit S1-S3&quot;
+
+<span class="cm"># Upload it to your repo on GitHub</span>
+git push
+</code></pre>
+<p>Check on github.com: open your repo, then the <code>practice</code> folder. Your files should be there with <strong>your</strong> code.</p>
+<hr />
+<h2 id="-done-practising">✅ Done practising?</h2>
+<p>Pick the tool you liked most, and build your project in its folder: <code>project-streamlit/</code>, <code>project-flask/</code> or <code>project-pygame/</code>. See <strong>&quot;Start your project&quot;</strong> in <code>02-BUILDATHON-DAY-GUIDE.md</code>.</p>
+
+</main>
+</div>
+<script>
+(function(){
+  var page=document.querySelector('main').dataset.page;
+  var K=function(k){return 'bt2:'+page+':'+k;};
+  var boxes=[].slice.call(document.querySelectorAll('main input[type=checkbox]'));
+  var prog=document.querySelector('.progress');
+  function paint(b){
+    var h=b.closest('h2'); if(h) h.classList.toggle('done',b.checked);
+    var li=b.closest('li.task-list-item'); if(li) li.classList.toggle('checked',b.checked);
+  }
+  function update(){
+    var done=boxes.filter(function(b){return b.checked;}).length;
+    prog.querySelector('.bar span').style.width=(boxes.length?done*100/boxes.length:0)+'%';
+    prog.querySelector('.count').textContent=done+' / '+boxes.length+' done';
+  }
+  boxes.forEach(function(b,i){
+    var key=b.dataset.key||('c'+i);
+    b.disabled=false; b.checked=localStorage.getItem(K(key))==='1'; paint(b);
+    b.addEventListener('change',function(){localStorage.setItem(K(key),b.checked?'1':'0');paint(b);update();});
+  });
+  if(boxes.length){prog.hidden=false;update();}
+  prog.querySelector('.reset').addEventListener('click',function(){
+    if(!confirm('Clear all ticks on this page?'))return;
+    boxes.forEach(function(b,i){b.checked=false;localStorage.removeItem(K(b.dataset.key||('c'+i)));paint(b);});update();
+  });
+  [].forEach.call(document.querySelectorAll('main pre'),function(pre){
+    var box=document.createElement('div');box.className='codebox';pre.parentNode.insertBefore(box,pre);box.appendChild(pre);
+    var btn=document.createElement('button');btn.className='copy';btn.textContent='Copy';box.appendChild(btn);
+    btn.addEventListener('click',function(){
+      var t=pre.innerText;
+      function ok(){btn.textContent='Copied!';setTimeout(function(){btn.textContent='Copy';},1500);}
+      if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(ok);}
+      else{var ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();ok();}
+    });
+  });
+  document.getElementById('menu').addEventListener('click',function(){document.querySelector('nav.side').classList.toggle('open');});
+})();
+</script>
+</body>
+</html>

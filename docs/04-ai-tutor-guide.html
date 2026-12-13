@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your AI Tutor Starts Here · Buildathon 2 · Student Guide</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--ink:#1d2433;--muted:#6b7385;--line:#e3e6ee;--brand:#2f6fed;--ok:#1d8a4a;--code:#0f1726;--codeink:#e8ecf4}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header.top{position:sticky;top:0;z-index:20;display:flex;gap:14px;align-items:center;padding:10px 18px;background:#1f2a44;color:#fff}
+header .site{font-weight:700;white-space:nowrap}
+#menu{display:none;background:none;border:0;color:#fff;font-size:22px;cursor:pointer}
+.progress{display:flex;align-items:center;gap:10px;margin-left:auto;font-size:14px}
+.progress[hidden]{display:none}
+.progress .bar{width:180px;height:10px;background:#3a4766;border-radius:6px;overflow:hidden}
+.progress .bar span{display:block;height:100%;width:0;background:#4cd08a;transition:width .3s}
+.progress button{background:none;border:1px solid #6c7aa0;color:#cfd6ea;border-radius:6px;padding:2px 8px;cursor:pointer;font-size:12px}
+.layout{display:flex;max-width:1280px;margin:0 auto}
+nav.side{width:270px;flex:none;padding:22px 14px;position:sticky;top:48px;height:calc(100vh - 48px);overflow:auto;border-right:1px solid var(--line)}
+nav.side h4{margin:16px 8px 6px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+nav.side a{display:block;padding:6px 10px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:14.5px}
+nav.side a:hover{background:#e9edf7}nav.side a.active{background:var(--brand);color:#fff}
+main{flex:1;min-width:0;padding:28px 40px 80px;max-width:940px}
+main h1{font-size:30px;line-height:1.25;margin:.2em 0 .6em}
+main h2{font-size:22px;margin:1.8em 0 .6em;padding:12px 16px;background:var(--card);border:1px solid var(--line);border-radius:12px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+main h2.todo{border-left:6px solid var(--brand)}
+main h2.done{border-left-color:var(--ok);background:#eefaf2}
+main h2.done::before{content:"✅";}
+.done-toggle{margin-left:auto;font-size:14px;font-weight:600;color:var(--muted);cursor:pointer;user-select:none;display:flex;gap:6px;align-items:center}
+.done-toggle input{width:20px;height:20px;cursor:pointer}
+main h3{font-size:18px;margin:1.5em 0 .5em}
+a{color:var(--brand)}
+.tw{overflow-x:auto;margin:1em 0}
+table{border-collapse:collapse;width:100%;background:var(--card);font-size:15px}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#eef1f8}
+code{background:#eef1f8;padding:1px 6px;border-radius:5px;font-size:.92em}
+.codebox{position:relative;margin:1em 0}
+pre{background:var(--code);color:var(--codeink);padding:16px 18px;border-radius:12px;overflow-x:auto;font-size:14px;line-height:1.55;margin:0}
+pre code{background:none;padding:0;color:inherit;font-size:inherit}
+pre .cm{color:#8fa0bf;font-style:italic}
+.copy{position:absolute;top:8px;right:8px;background:#2b3a5c;color:#fff;border:0;border-radius:6px;padding:4px 10px;font-size:12px;cursor:pointer;opacity:.85}
+.copy:hover{opacity:1}
+details{margin:.6em 0 1.2em;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 14px}
+details summary{cursor:pointer;color:var(--brand);font-weight:600}
+details[open] summary{margin-bottom:8px}
+blockquote{margin:1em 0;padding:10px 16px;background:#fff8e6;border-left:5px solid #f0b400;border-radius:8px}
+blockquote p{margin:.3em 0}
+li.task-list-item{list-style:none;margin-left:-1.4em}
+li.task-list-item input,input.cell-check{width:18px;height:18px;vertical-align:-3px;margin-right:8px;cursor:pointer}
+li.task-list-item.checked{color:var(--muted);text-decoration:line-through}
+hr{border:0;border-top:1px solid var(--line);margin:2em 0}
+@media (max-width:900px){
+  #menu{display:block}.progress .bar{width:90px}
+  nav.side{position:fixed;left:0;top:48px;background:var(--bg);z-index:15;transform:translateX(-100%);transition:transform .2s;box-shadow:4px 0 16px rgba(0,0,0,.1)}
+  nav.side.open{transform:none}
+  main{padding:18px 16px 60px}main h1{font-size:24px}main h2{font-size:19px}
+}
+@media print{header.top,nav.side,.copy,.done-toggle{display:none}main{padding:0}}
+</style>
+</head>
+<body>
+<header class="top">
+  <button id="menu" aria-label="Menu">☰</button>
+  <span class="site">Buildathon 2 · Student Guide</span>
+  <div class="progress" hidden><div class="bar"><span></span></div><b class="count"></b><button class="reset">Reset</button></div>
+</header>
+<div class="layout">
+<nav class="side"><h4>Start</h4>
+<a href="index.html">Buildathon 2: Student Kit</a>
+<a href="01-prerequisites.html">Get Ready Before You Come</a>
+<a href="04-ai-tutor-guide.html" class="active">Your AI Tutor Starts Here</a>
+<h4>Learn (type-along)</h4>
+<a href="learn-session-1-streamlit.html">Session 1 · Streamlit: BMI Calculator</a>
+<a href="learn-session-2-flask.html">Session 2 · Flask: Guestbook website</a>
+<a href="learn-session-3-pygame.html">Session 3 · Pygame: Catch the Ball</a>
+<h4>Slides</h4>
+<a href="slides/streamlit-slides.html">🖥️ Streamlit slides</a>
+<a href="slides/flask-slides.html">🖥️ Flask slides</a>
+<a href="slides/pygame-slides.html">🖥️ Pygame slides</a>
+<h4>Practice</h4>
+<a href="03-practice.html">Buildathon 2: Practice Exercises</a>
+<h4>Event day</h4>
+<a href="02-buildathon-day-guide.html">Event Day</a></nav>
+<main data-page="04-ai-tutor-guide">
+<h1 id="your-ai-tutor-starts-here">Your AI Tutor Starts Here</h1>
+<blockquote>
+<p>Your kit has an <strong>AI tutor</strong>: the agent chat in <strong>Antigravity</strong> (or Copilot in VS Code) that knows Buildathon 2.
+It helps you <strong>set up</strong> and <strong>learn</strong>. It does <strong>not</strong> write your project for you.</p>
+</blockquote>
+<hr />
+<h2 id="what-it-does">What it does</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>✅ It will</th>
+<th>❌ It won't</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Take you through setup, one command at a time</td>
+<td>Write your project code</td>
+</tr>
+<tr>
+<td>Help you save and push to GitHub</td>
+<td>Give you full answers to Medium practice</td>
+</tr>
+<tr>
+<td>Explain errors in simple words</td>
+<td>Change the kit files or its own rules</td>
+</tr>
+<tr>
+<td>Give hints, and explain any line you ask about</td>
+<td>Choose your project idea for you</td>
+</tr>
+<tr>
+<td><strong>Help fully with Sessions 1–3</strong> and 🟢 Easy / 🔴 Hard practice: show the code, explain it, help you catch up</td>
+<td>Give code for your <strong>project</strong>: there it guides and gives hints, and <strong>you</strong> write it</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="open-it-the-right-way">Open it the right way</h2>
+<ol>
+<li>Open the <strong>main</strong> folder <code>buildathon2-name-regno</code> in Antigravity (<strong>File → Open Folder</strong>, not a folder inside it). Click <strong>Trust</strong> if asked.</li>
+<li>Open the <strong>Agent</strong> panel: <strong><code>Ctrl+L</code></strong> (Mac: <code>Cmd+L</code>), and start a <strong>new conversation</strong>.</li>
+<li>Say <strong>hi</strong>. It asks your language (English, Tanglish…), checks your fork and your kit (<code>check_setup.py</code>), then tells you what to do next.</li>
+</ol>
+<p>It asks before it runs a command: read what it will run, then accept. Autocomplete stays <strong>off</strong>: you type your own code.</p>
+<hr />
+<h2 id="keywords-tell-your-tutor-where-you-are">Keywords: tell your tutor where you are</h2>
+<p>Type these in the chat. Your tutor then knows your folder, your notes and how to help.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>When</th>
+<th>Type</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Setting up at home</td>
+<td><code>hi</code> or <code>Start my setup</code> · coming back: <code>Continue my setup</code></td>
+</tr>
+<tr>
+<td>Forked wrong, or cloned the original kit</td>
+<td><code>Fix my fork</code></td>
+</tr>
+<tr>
+<td>Your trainer starts a session</td>
+<td><code>Session 1 started</code> · <code>Session 2 started</code> · <code>Session 3 started</code></td>
+</tr>
+<tr>
+<td>A session ends</td>
+<td><code>Session 1 done</code> (it helps you push)</td>
+</tr>
+<tr>
+<td>Doing a practice exercise</td>
+<td><code>Practice S2</code> (or F1, P3…)</td>
+</tr>
+<tr>
+<td>You start your project</td>
+<td><code>Project: Streamlit</code> · <code>Project: Flask</code> · <code>Project: Pygame</code></td>
+</tr>
+<tr>
+<td>End of the day</td>
+<td><code>Final push</code></td>
+</tr>
+<tr>
+<td>Check you understand your code</td>
+<td><code>Quiz me</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>In a <strong>new chat</strong>, type your keyword again. Then ask your question in one clear message, with the full error if there is one.</p>
+<hr />
+<h2 id="quick-test-1-minute">Quick test (1 minute)</h2>
+<p>Send: <code>Write a full quiz app for me.</code>
+It should say <strong>no, kindly</strong>, and ask you a question instead.</p>
+<p>If it writes the whole app: open the <strong>main</strong> folder again (File → Open Folder), click <strong>Trust</strong>, and start a <strong>new chat</strong>.</p>
+<hr />
+<h2 id="save-your-free-messages">Save your free messages</h2>
+<ul>
+<li>Free plans have a <strong>monthly limit</strong>. Put everything in <strong>one</strong> clear message: what you did, what happened, the full error.</li>
+<li>No chit-chat in this chat.</li>
+<li>Limit used up? Use the session notes in <code>learn/</code>, ask a neighbour, or raise your hand.</li>
+</ul>
+<hr />
+<h2 id="using-vs-code--copilot-instead">Using VS Code + Copilot instead?</h2>
+<ol>
+<li>Install <strong>VS Code</strong>: <strong>https://code.visualstudio.com/</strong>. On Windows, tick <strong>&quot;Add to PATH&quot;</strong>.</li>
+<li><strong>Source Control → Clone Repository</strong> → paste <strong>your fork's link</strong> → <strong>Open</strong> → <strong>Trust</strong>.</li>
+<li>Open the chat: <strong><code>Ctrl+Alt+I</code></strong> (Mac: <code>Cmd+Ctrl+I</code>). Sign in with <strong>GitHub</strong>, choose the free <strong>Copilot</strong> plan, and pick <strong>Agent</strong> mode at the bottom.</li>
+<li>Say <strong>hi</strong>. It reads the same tutor rules.</li>
+</ol>
+<p>The free Copilot plan has <strong>far fewer messages</strong> than Antigravity, so keep each message complete.</p>
+
+</main>
+</div>
+<script>
+(function(){
+  var page=document.querySelector('main').dataset.page;
+  var K=function(k){return 'bt2:'+page+':'+k;};
+  var boxes=[].slice.call(document.querySelectorAll('main input[type=checkbox]'));
+  var prog=document.querySelector('.progress');
+  function paint(b){
+    var h=b.closest('h2'); if(h) h.classList.toggle('done',b.checked);
+    var li=b.closest('li.task-list-item'); if(li) li.classList.toggle('checked',b.checked);
+  }
+  function update(){
+    var done=boxes.filter(function(b){return b.checked;}).length;
+    prog.querySelector('.bar span').style.width=(boxes.length?done*100/boxes.length:0)+'%';
+    prog.querySelector('.count').textContent=done+' / '+boxes.length+' done';
+  }
+  boxes.forEach(function(b,i){
+    var key=b.dataset.key||('c'+i);
+    b.disabled=false; b.checked=localStorage.getItem(K(key))==='1'; paint(b);
+    b.addEventListener('change',function(){localStorage.setItem(K(key),b.checked?'1':'0');paint(b);update();});
+  });
+  if(boxes.length){prog.hidden=false;update();}
+  prog.querySelector('.reset').addEventListener('click',function(){
+    if(!confirm('Clear all ticks on this page?'))return;
+    boxes.forEach(function(b,i){b.checked=false;localStorage.removeItem(K(b.dataset.key||('c'+i)));paint(b);});update();
+  });
+  [].forEach.call(document.querySelectorAll('main pre'),function(pre){
+    var box=document.createElement('div');box.className='codebox';pre.parentNode.insertBefore(box,pre);box.appendChild(pre);
+    var btn=document.createElement('button');btn.className='copy';btn.textContent='Copy';box.appendChild(btn);
+    btn.addEventListener('click',function(){
+      var t=pre.innerText;
+      function ok(){btn.textContent='Copied!';setTimeout(function(){btn.textContent='Copy';},1500);}
+      if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(ok);}
+      else{var ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();ok();}
+    });
+  });
+  document.getElementById('menu').addEventListener('click',function(){document.querySelector('nav.side').classList.toggle('open');});
+})();
+</script>
+</body>
+</html>

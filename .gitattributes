@@ -1,0 +1,4 @@
+# Keep line endings consistent for everyone (Windows + Mac)
+* text=auto
+*.png binary
+*.jpg binary

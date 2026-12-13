@@ -1,0 +1,38 @@
+{
+  // Official Buildathon kit files open as READ-ONLY in VS Code (and VS Code-based editors like Antigravity).
+  // Your own work goes in practice/, session1/, session2/, session3/ and ONE of the project-* folders.
+  "files.readonlyInclude": {
+    "AGENTS.md": true,
+    "CLAUDE.md": true,
+    "GEMINI.md": true,
+    "README.md": true,
+    "01-PREREQUISITES.md": true,
+    "02-BUILDATHON-DAY-GUIDE.md": true,
+    "03-PRACTICE.md": true,
+    "04-AI-TUTOR-GUIDE.md": true,
+    "check_setup.py": true,
+    "docs/**": true,
+    "learn/**": true,
+    ".github/**": true,
+    ".vscode/settings.json": true
+  },
+
+  // Use the project's virtual environment automatically
+  "python.defaultInterpreterPath": "${workspaceFolder}/.venv",
+  "python.terminal.activateEnvironment": true,
+
+  // Let Copilot read AGENTS.md and .github/copilot-instructions.md
+  "chat.useAgentsMdFile": true,
+  "github.copilot.chat.codeGeneration.useInstructionFiles": true,
+
+  // AI autocomplete OFF: the grey "ghost text" would write your code for you, and the tutor rules
+  // can't control it. The AI chat (your tutor) still works. See 04-AI-TUTOR-GUIDE.md.
+  "github.copilot.enable": { "*": false },
+  "github.copilot.nextEditSuggestions.enabled": false,
+  "editor.inlineSuggest.enabled": false,
+
+  // Beginner-friendly editor
+  "editor.fontSize": 15,
+  "files.autoSave": "afterDelay",
+  "editor.renderWhitespace": "boundary"
+}

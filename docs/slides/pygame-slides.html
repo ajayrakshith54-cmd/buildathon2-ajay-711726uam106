@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 3 · Pygame · Buildathon 2</title>
+<style>
+:root{
+  --navy:#1f2a44; --ink:#1d2433; --muted:#667089; --line:#e3e6ee; --bg:#f6f7fb;
+  --brand:#2f6fed; --accent:#7c4dff; --red:#e5484d; --ok:#1d8a4a; --warn:#c77700; --code:#0f1726; --codeink:#e8ecf4;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#0b1020;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink)}
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform-origin:center center}
+.slide{position:absolute;inset:0;background:var(--bg);border-radius:6px;padding:52px 72px 60px;display:none;flex-direction:column;overflow:hidden}
+.slide.active{display:flex}
+.slide h1{font-size:64px;line-height:1.08;margin:0 0 18px;letter-spacing:-.5px}
+.slide h2{font-size:38px;margin:0 0 6px;letter-spacing:-.3px}
+.kicker{font-size:18px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.12em;margin-bottom:8px}
+.sub{font-size:21px;color:var(--muted);margin:0 0 18px}
+p,li{font-size:24px;line-height:1.45}
+ul.clean{list-style:none;padding:0;margin:0}
+ul.clean li{padding:10px 0 10px 44px;position:relative}
+ul.clean li::before{content:attr(data-i);position:absolute;left:0;top:10px;width:32px;height:32px;border-radius:50%;background:var(--accent);color:#fff;font-size:17px;font-weight:700;display:grid;place-items:center}
+code,.mono{font-family:"Cascadia Code",Consolas,"Courier New",monospace}
+p code,li code,td code,div code,h3 code{background:#e9edf7;padding:1px 8px;border-radius:6px;font-size:.9em}
+.title-slide{background:linear-gradient(135deg,#1f2a44 0%,#2e2a5c 60%,#7c4dff 160%);color:#fff;justify-content:center}
+.title-slide .sub{color:#c9d3ee}
+.title-slide .kicker{color:#cdb8ff}
+.pill{display:inline-block;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);padding:6px 16px;border-radius:30px;font-size:18px;margin-right:10px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:32px;flex:1;min-height:0}
+.cols.wide-left{grid-template-columns:1.3fr 1fr}
+.cols.code-heavy{grid-template-columns:1.8fr 1fr}
+.cols.three{grid-template-columns:1fr 1fr 1fr;gap:22px}
+.cols.four{grid-template-columns:repeat(4,1fr);gap:16px}
+.cols>*{min-width:0}
+.side{display:flex;flex-direction:column;gap:10px;min-height:0}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 22px}
+.card h3{margin:0 0 8px;font-size:23px}
+.card p{font-size:20px;margin:6px 0}
+.card ul{margin:4px 0;padding-left:20px}
+.card li{font-size:18px;line-height:1.5}
+.flow{display:flex;align-items:center;gap:14px}
+.flow .box{flex:1;background:#fff;border:2px solid var(--line);border-radius:16px;padding:16px;text-align:center;font-size:20px}
+.flow .box b{display:block;font-size:24px;margin-bottom:6px}
+.flow .arr{font-size:34px;color:var(--accent)}
+/* code */
+.codewrap{background:var(--code);border-radius:14px;padding:14px 0;overflow:hidden;min-height:0}
+.codewrap .line{display:block;padding:0 22px 0 0;font-family:"Cascadia Code",Consolas,"Courier New",monospace;font-size:var(--fs,19px);line-height:1.55;color:var(--codeink);white-space:pre;transition:opacity .25s,background .25s}
+.codewrap .line .n{display:inline-block;width:46px;text-align:right;margin-right:18px;color:#56627d;user-select:none}
+.codewrap.dim .line{opacity:.32}
+.codewrap.dim .line.hl{opacity:1;background:rgba(124,77,255,.32);box-shadow:inset 4px 0 0 #b39dff}
+.tok-kw{color:#ff8fa3}.tok-str{color:#a5e38c}.tok-com{color:#8a98b8;font-style:italic}.tok-num{color:#ffc66d}.tok-fn{color:#7fc8ff}
+.term{background:#11151f;border-radius:14px;padding:14px 18px;font-size:18px;color:#e8ecf4;font-family:"Cascadia Code",Consolas,monospace;line-height:1.6}
+.term .c{color:#8a98b8;font-style:italic}
+.term .p{color:#4cd08a}
+/* explanation steps */
+ol.explain{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px;overflow:hidden}
+ol.explain li{background:#fff;border:1px solid var(--line);border-left:6px solid var(--line);border-radius:12px;padding:9px 14px;font-size:18.5px;line-height:1.4;opacity:0;transform:translateY(6px);transition:all .25s}
+ol.explain li.shown{opacity:.55;transform:none}
+ol.explain li.current{opacity:1;border-left-color:var(--accent);box-shadow:0 6px 18px rgba(31,42,68,.10)}
+ol.explain li b.l{display:inline-block;background:var(--navy);color:#fff;border-radius:6px;font-size:14px;padding:1px 8px;margin-right:8px;vertical-align:2px}
+.frag{opacity:0;transition:opacity .3s}
+.frag.shown{opacity:1}
+/* callouts */
+.callout{border-radius:14px;padding:12px 18px;font-size:20px;margin-top:12px}
+.callout.tip{background:#eef3ff;border-left:6px solid var(--brand)}
+.callout.warn{background:#fff6e5;border-left:6px solid var(--warn)}
+.callout.ok{background:#e9f8ef;border-left:6px solid var(--ok)}
+.callout.bug{background:#fdecec;border-left:6px solid var(--red)}
+table.t{border-collapse:collapse;width:100%;font-size:20px;background:#fff;border-radius:12px;overflow:hidden}
+table.t th,table.t td{border-bottom:1px solid var(--line);padding:9px 14px;text-align:left}
+table.t th{background:#eef1f8}
+.answer{font-size:26px;font-weight:700}
+/* game mock */
+.game{position:relative;background:#141423;border-radius:12px;overflow:hidden;box-shadow:0 12px 30px rgba(31,42,68,.25)}
+.game .score{position:absolute;left:12px;top:8px;color:#fff;font-size:22px;font-family:system-ui}
+.game .ball{position:absolute;width:28px;height:28px;border-radius:50%;background:#ffc800}
+.game .paddle{position:absolute;height:16px;width:96px;border-radius:6px;background:#00c8ff}
+.sw{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.sw div{border-radius:12px;padding:12px;font-family:"Cascadia Code",Consolas,monospace;font-size:17px;border:1px solid var(--line);height:86px;display:flex;align-items:flex-end}
+/* chrome */
+#hud{position:fixed;left:0;right:0;bottom:0;height:4px;background:#1c2440;z-index:5}
+#hud span{display:block;height:100%;background:var(--accent);width:0;transition:width .3s}
+#num{position:fixed;right:16px;bottom:12px;color:#8b95b3;font-size:14px;z-index:5}
+#help{position:fixed;left:16px;bottom:12px;color:#5f6a88;font-size:13px;z-index:5}
+#notes{position:fixed;left:0;right:0;bottom:0;max-height:42vh;overflow:auto;background:#fffdf3;border-top:4px solid #f0b400;padding:16px 26px 26px;font-size:17px;line-height:1.5;z-index:10;display:none;box-shadow:0 -10px 30px rgba(0,0,0,.25)}
+#notes.open{display:block}
+#notes h5{margin:0 0 6px;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#a07400}
+#notes p,#notes li{font-size:17px;margin:4px 0}
+.slide aside.notes{display:none}
+</style>
+</head>
+<body>
+<div id="stage">
+
+<!-- 1 ─────────────────────────────── -->
+<section class="slide title-slide">
+  <div class="kicker">Buildathon 2 · Session 3 of 3</div>
+  <h1>Pygame:<br>make your own game</h1>
+  <p class="sub">In 45 minutes, you'll build "Catch the Ball", a real game you can play and change.</p>
+  <div><span class="pill">🎮 Keyboard control</span><span class="pill">💥 Collisions</span><span class="pill">🏆 Score</span></div>
+</section>
+
+<!-- 2 ─────────────────────────────── -->
+<section class="slide">
+  <div class="kicker">Today's goal</div>
+  <h2>This is what you'll build 👇</h2>
+  <p class="sub">Move the paddle with ← →, catch the falling ball, and don't miss!</p>
+  <div class="cols wide-left">
+    <div class="game" style="height:430px">
+      <div class="score">Score: 7   Missed: 1</div>
+      <div class="ball" style="left:300px;top:150px"></div>
+      <div class="paddle" style="left:250px;bottom:30px"></div>
+    </div>
+    <div>
+      <ul class="clean">
+        <li data-i="1">A window that stays open</li>
+        <li data-i="2">A paddle you move with the keyboard</li>
+        <li data-i="3">A ball that falls from a random place</li>
+        <li data-i="4">Catch = +1 score, miss = +1 missed</li>
+      </ul>
+      <div class="callout tip">About 50 lines of Python. A complete game.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 ─────────────────────────────── -->
+<section class="slide">
+  <div class="kicker">The big idea 🔁</div>
+  <h2>Every game is a loop, 60 times a second</h2>
+  <p class="sub">Like a flip book: each page is a tiny bit different, and flipping fast makes it move.</p>
+  <div class="cols wide-left">
+    <div class="side">
+      <div class="flow">
+        <div class="box frag"><b>1 · EVENTS</b>What did the player do? (keys, mouse, close)</div>
+      </div>
+      <div class="flow">
+        <div class="box frag"><b>2 · UPDATE</b>Move things, check hits, change the score</div>
+      </div>
+      <div class="flow">
+        <div class="box frag"><b>3 · DRAW</b>Clear the screen → draw everything → show it</div>
+      </div>
+      <div class="callout tip frag" style="margin-top:4px">…then back to 1. Again and again, <b>60 times every second</b>.</div>
+    </div>
+    <div class="game" style="height:100%">
+      <canvas id="flip" width="440" height="470" style="width:100%;height:100%;display:block"></canvas>
+    </div>
+  </div>
+</section>
+
+<!-- 4 ─────────────────────────────── -->
+<section class="slide">
+  <div class="kicker">Coordinates</div>
+  <h2>Where is everything on the screen?</h2>
+  <div class="cols wide-left">
+    <svg viewBox="0 0 640 470" style="width:100%;height:100%">
+      <rect x="40" y="30" width="560" height="400" rx="10" fill="#141423"/>
+      <text x="40" y="20" font-size="18" fill="#1d2433" font-family="Consolas,monospace">(0, 0)</text>
+      <text x="530" y="20" font-size="18" fill="#1d2433" font-family="Consolas,monospace">(800, 0)</text>
+      <text x="40" y="455" font-size="18" fill="#1d2433" font-family="Consolas,monospace">(0, 600)</text>
+      <text x="505" y="455" font-size="18" fill="#1d2433" font-family="Consolas,monospace">(800, 600)</text>
+      <line x1="60" y1="50" x2="300" y2="50" stroke="#b39dff" stroke-width="3" marker-end="url(#ah)"/>
+      <text x="310" y="56" font-size="20" fill="#cdb8ff" font-family="system-ui">x grows →</text>
+      <line x1="60" y1="50" x2="60" y2="250" stroke="#b39dff" stroke-width="3" marker-end="url(#ah)"/>
+      <text x="72" y="160" font-size="20" fill="#cdb8ff" font-family="system-ui">y grows ↓</text>
+      <circle cx="330" cy="150" r="16" fill="#ffc800"/>
+      <line x1="330" y1="175" x2="330" y2="245" stroke="#ffc800" stroke-width="3" stroke-dasharray="6 6" marker-end="url(#ahy)"/>
+      <text x="352" y="215" font-size="20" fill="#ffc800" font-family="Consolas,monospace">y gets BIGGER</text>
+      <rect x="275" y="395" width="110" height="16" rx="5" fill="#00c8ff"/>
+      <text x="400" y="408" font-size="18" fill="#7fd8ff" font-family="Consolas,monospace">paddle (350, 550)</text>
+      <defs>
+        <marker id="ah" markerUnits="userSpaceOnUse" markerWidth="16" markerHeight="16" refX="8" refY="5" viewBox="0 0 10 10" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b39dff"/></marker>
+        <marker id="ahy" markerUnits="userSpaceOnUse" markerWidth="16" markerHeight="16" refX="8" refY="5" viewBox="0 0 10 10" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#ffc800"/></marker>
+      </defs>
+    </svg>
+    <div>
+      <div class="card"><h3>🔮 To make the ball fall, do we add to y or subtract from y?</h3><p class="answer frag" style="color:var(--ok)">ADD! y grows downward: <code>ball.y += 5</code></p></div>
+      <div class="card frag" style="margin-top:14px"><h3>Remember</h3><p>(0, 0) is the <b>top-left</b> corner, not the bottom. Like reading a page: line 1 at the top.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 ─────────────────────────────── -->
+<section class="slide">
+  <div class="kicker">Step 1 · A window that stays open</div>
+  <h2>Create <code>session3/catch.py</code></h2>
+  <div class="cols code-heavy">
+    <div class="codewrap" data-code><script type="text/plain">import pygame
+
+pygame.init()
+WIDTH, HEIGHT = 800, 600
+screen = pygame.display.set_mode((WIDTH, HEIGHT))
+pygame.display.set_caption("Catch the Ball")
+clock = pygame.time.Clock()
+
+running = True
+while running:
+    # EVENTS
+    for event in pygame.event.get():
+        if event.type == pygame.QUIT:
+            running = False
+
+    # DRAW
+    screen.fill((20, 20, 35))
+    pygame.display.flip()
+    clock.tick(60)
+
+pygame.quit()</script></div>
+    <div class="side">
+      <ol class="explain">
+        <li data-lines="3-6"><b class="l">lines 3–6</b>Switch Pygame on (always first), then open an 800 × 600 window with a title.</li>
+        <li data-lines="7"><b class="l">line 7</b>A stopwatch, to control the speed.</li>
+        <li data-lines="9-10"><b class="l">lines 9–10</b><b>The game loop</b>: repeat until <code>running</code> is False.</li>
+        <li data-lines="12-14"><b class="l">EVENTS</b>What did the player do? Clicked ✕? Stop the loop.</li>
+        <li data-lines="17-19"><b class="l">DRAW</b>Paint the background, <b>show</b> it, 60 times a second.</li>
+      </ol>
+      <div class="term frag"><span class="c"># Run the game</span><br><span class="p">(.venv)&gt;</span> cd ../session3<br><span class="p">(.venv)&gt;</span> python catch.py</div>
+    </div>
+  </div>
+</section>
+
+<!-- 6 ─────────────────────────────── -->
+<section class="slide">
+  <div class="kicker">Colours = (Red, Green, Blue)</div>
+  <h2>Each from 0 to 255</h2>
+  <div class="sw" style="margin-top:8px">
+    <div style="background:rgb(255,0,0);color:#fff">(255, 0, 0)</div>
+    <div style="background:rgb(0,200,0);color:#fff">(0, 200, 0)</div>
+    <div style="background:rgb(0,90,255);color:#fff">(0, 90, 255)</div>
+    <div style="background:rgb(255,200,0)">(255, 200, 0)</div>
+    <div style="background:#fff">(255, 255, 255)</div>
+    <div style="background:#000;color:#fff">(0, 0, 0)</div>
+    <div style="background:rgb(20,20,35);color:#fff">(20, 20, 35)</div>
+    <div style="background:rgb(0,200,255)">(0, 200, 255)</div>
+  </div>
+  <div class="cols" style="flex:none;margin-top:18px">
+    <div class="card"><h3>🔮 What is <code>(255, 255, 255)</code>?</h3><p class="answer frag">White: all colours at full</p></div>
+    <div class="card"><h3>🎨 Your turn</h3><p class="frag">Change <code>screen.fill(...)</code> to <b>your own</b> background colour, and save.</p></div>
+  </div>
+  <div class="callout bug frag">🐛 <b>Bug demo:</b> comment out the <code>for event</code> loop and run it. The window <b>freezes</b> ("Not Responding"). Pygame must check events every frame.</div>
+</section>
+
+<!-- 7 ─────────────────────────────── -->
+<section class="slide">
+  <div class="kicker">Step 2 · The paddle</div>
+  <h2>A rectangle you move with ← →</h2>
+  <div class="cols code-heavy">
+    <div class="codewrap" data-code><script type="text/plain">paddle = pygame.Rect(350, 550, 100, 20)  # BEFORE the loop
+
+while running:
+    # ... EVENTS stay the same ...
+
+    # UPDATE (add after EVENTS)
+    keys = pygame.key.get_pressed()
+    if keys[pygame.K_LEFT]:
+        paddle.x -= 8
+    if keys[pygame.K_RIGHT]:
+        paddle.x += 8
+    paddle.clamp_ip(screen.get_rect())  # stay inside the window
+
+    # DRAW: after fill, before flip
+    pygame.draw.rect(screen, (0, 200, 255), paddle, border_radius=6)</script></div>
+    <ol class="explain">
+      <li data-lines="1"><b class="l">line 1</b>A <b>Rect</b> = position + size: at x 350, y 550, 100 wide, 20 tall.</li>
+      <li data-lines="7"><b class="l">line 7</b>Which keys are <b>held down</b> right now?</li>
+      <li data-lines="8-11"><b class="l">lines 8–11</b>Left held → x gets smaller. Right held → x gets bigger. 8 pixels per frame.</li>
+      <li data-lines="12"><b class="l">line 12</b>Keep the paddle inside the window.</li>
+      <li data-lines="15"><b class="l">line 15</b>Draw it: on the <code>screen</code>, in this colour, in the paddle's rectangle.</li>
+    </ol>
+  </div>
+</section>
+
+<!-- 8 ─────────────────────────────── -->
+<section class="slide">
+  <div class="kicker">Step 3 · A falling ball</div>
+  <h2>Falling = adding to y</h2>
+  <div class="cols code-heavy">
+    <div class="codewrap" data-code><script type="text/plain">import random  # at the very top
+
+ball = pygame.Rect(random.randint(0, WIDTH - 30), 0, 30, 30)
+ball_speed = 5
+
+    # UPDATE
+    ball.y += ball_speed
+    if ball.top > HEIGHT:  # fell off the bottom
+        ball.topleft = (random.randint(0, WIDTH - 30), 0)
+
+    # DRAW (after fill)
+    pygame.draw.ellipse(screen, (255, 200, 0), ball)</script></div>
+    <ol class="explain">
+      <li data-lines="1"><b class="l">line 1</b>Python's random tool, for a random start position.</li>
+      <li data-lines="3"><b class="l">line 3</b>Before the loop: a 30 × 30 ball at a random x, at the top (y = 0). <code>WIDTH - 30</code> keeps it fully on screen.</li>
+      <li data-lines="7"><b class="l">line 7</b>Every frame, move down by <code>ball_speed</code> pixels.</li>
+      <li data-lines="8-9"><b class="l">lines 8–9</b>Fell off the bottom? Put it back at the top, somewhere new.</li>
+      <li data-lines="12"><b class="l">line 12</b><code>ellipse</code> draws a circle inside the ball's rectangle.</li>
+    </ol>
+  </div>
+  <div class="callout bug frag">🐛 <b>Bug demo:</b> move <code>screen.fill(...)</code> to <b>before</b> the loop. The ball leaves a yellow <b>smear</b>! Old pictures stay unless you clear them. <b>Clear → draw → flip</b>, every frame.</div>
+</section>
+
+<!-- 9 ─────────────────────────────── -->
+<section class="slide">
+  <div class="kicker">Step 4 · Collision + score</div>
+  <h2>Caught it? +1</h2>
+  <div class="cols code-heavy">
+    <div class="codewrap" data-code><script type="text/plain">score = 0  # before the loop
+font = pygame.font.SysFont(None, 40)
+
+    # UPDATE (after the ball moves)
+    if paddle.colliderect(ball):  # caught it!
+        score += 1
+        ball.topleft = (random.randint(0, WIDTH - 30), 0)
+
+    # DRAW (before flip)
+    text = font.render(f"Score: {score}", True, (255, 255, 255))
+    screen.blit(text, (10, 10))</script></div>
+    <ol class="explain">
+      <li data-lines="1-2"><b class="l">lines 1–2</b>Start the score at 0, and get a font (default type, size 40).</li>
+      <li data-lines="5"><b class="l">line 5</b><code>colliderect</code>: "<b>are these two rectangles touching?</b>"</li>
+      <li data-lines="6-7"><b class="l">lines 6–7</b>Yes: add 1 to the score and send the ball back to the top.</li>
+      <li data-lines="10"><b class="l">line 10</b>Turn the text into a picture: smooth edges (<code>True</code>), white.</li>
+      <li data-lines="11"><b class="l">line 11</b><code>blit</code> = paste that picture on the screen at the top-left.</li>
+    </ol>
+  </div>
+</section>
+
+<!-- 10 ─────────────────────────────── -->
+<section class="slide">
+  <div class="kicker">🔮 Predict: colliderect</div>
+  <h2>Is <code>paddle.colliderect(ball)</code> True or False?</h2>
+  <div class="cols three" style="margin-top:14px">
+    <div class="card">
+      <svg viewBox="0 0 220 170" style="width:100%"><rect width="220" height="170" rx="10" fill="#141423"/><circle cx="110" cy="40" r="16" fill="#ffc800"/><rect x="60" y="130" width="100" height="14" rx="4" fill="#00c8ff"/></svg>
+      <h3>A · Ball high above</h3><p class="answer frag" style="color:var(--red)">False</p>
+    </div>
+    <div class="card">
+      <svg viewBox="0 0 220 170" style="width:100%"><rect width="220" height="170" rx="10" fill="#141423"/><circle cx="110" cy="124" r="16" fill="#ffc800"/><rect x="60" y="130" width="100" height="14" rx="4" fill="#00c8ff"/></svg>
+      <h3>B · Ball overlapping the paddle</h3><p class="answer frag" style="color:var(--ok)">True: score +1</p>
+    </div>
+    <div class="card">
+      <svg viewBox="0 0 220 170" style="width:100%"><rect width="220" height="170" rx="10" fill="#141423"/><circle cx="190" cy="124" r="16" fill="#ffc800"/><rect x="20" y="130" width="100" height="14" rx="4" fill="#00c8ff"/></svg>
+      <h3>C · Same height, but far right</h3><p class="answer frag" style="color:var(--red)">False: it'll be a miss</p>
+    </div>
+  </div>
+  <div class="callout tip frag">It only checks <b>right now</b>, this frame. 60 checks a second is fast enough to catch every touch.</div>
+</section>
+
+<!-- 11 ─────────────────────────────── -->
+<section class="slide">
+  <div class="kicker">Step 5 · Count the misses</div>
+  <h2>A complete game 🎉</h2>
+  <div class="cols code-heavy">
+    <div class="codewrap" data-code><script type="text/plain">missed = 0  # before the loop
+
+    # change the "fell off the bottom" part
+    if ball.top > HEIGHT:
+        missed += 1
+        ball.topleft = (random.randint(0, WIDTH - 30), 0)
+
+    # change the text
+    text = font.render(f"Score: {score}   Missed: {missed}", True, (255, 255, 255))</script></div>
+    <ol class="explain">
+      <li data-lines="1"><b class="l">line 1</b>A second counter, starting at 0.</li>
+      <li data-lines="4-6"><b class="l">lines 4–6</b>Every time the ball falls off the bottom, add 1 to <code>missed</code>.</li>
+      <li data-lines="9"><b class="l">line 9</b>Show both numbers on screen.</li>
+    </ol>
+  </div>
+  <div class="callout ok frag">✅ You now have a complete game in about <b>50 lines</b>: a window, controls, movement, collision and a score.</div>
+</section>
+
+<!-- 12 ─────────────────────────────── -->
+<section class="slide">
+  <div class="kicker">Your game map 🗺️</div>
+  <h2>Where does each line go?</h2>
+  <p class="sub">Use this for your own project. Every Pygame game has these 4 parts.</p>
+  <div class="cols four">
+    <div class="card"><h3>Before the loop</h3><ul><li><code>pygame.init()</code></li><li>window + clock</li><li>Rects (player, ball…)</li><li>score, speed, font</li></ul></div>
+    <div class="card frag"><h3>1 · EVENTS</h3><ul><li><code>for event in …</code></li><li>QUIT → stop</li><li>KEYDOWN → one press (jump, shoot)</li><li>MOUSEBUTTONDOWN → click</li></ul></div>
+    <div class="card frag"><h3>2 · UPDATE</h3><ul><li>held keys → move</li><li><code>+=</code> speed</li><li><code>colliderect</code> → score</li><li>off screen → reset</li></ul></div>
+    <div class="card frag"><h3>3 · DRAW</h3><ul><li><code>fill</code> (clear)</li><li><code>draw.rect</code> / <code>ellipse</code></li><li><code>blit</code> text</li><li><code>flip</code>, then <code>tick(60)</code></li></ul></div>
+  </div>
+  <div class="callout tip frag">Your <code>project-pygame/game.py</code> boilerplate has these parts too, plus start, playing and game-over screens.</div>
+</section>
+
+<!-- 13 ─────────────────────────────── -->
+<section class="slide">
+  <div class="kicker">🎨 Make it yours (5 min)</div>
+  <h2>Pick ONE and add it</h2>
+  <div class="cols">
+    <div>
+      <div class="card" style="margin-bottom:16px"><h3>1 · Harder and harder</h3><p>In the catch block, add <code>ball_speed += 1</code></p></div>
+      <div class="card"><h3>2 · Game over</h3><p>When <code>missed == 3</code>, show "GAME OVER" and stop the ball (hint: <code>if missed &lt; 3:</code> around UPDATE)</p></div>
+    </div>
+    <div>
+      <div class="card" style="margin-bottom:16px"><h3>3 · Your theme</h3><p>Your colours and paddle size. A basket 🧺 catching mangoes 🥭?</p></div>
+      <div class="card"><h3>4 · ⭐ Two balls</h3><p>A second ball with a different speed and colour</p></div>
+    </div>
+  </div>
+  <div class="callout ok">🍫 Best score or most creative twist goes on the projector!</div>
+</section>
+
+<!-- 14 ─────────────────────────────── -->
+<section class="slide">
+  <div class="kicker">Cheat sheet</div>
+  <h2>The Pygame pieces you'll use most</h2>
+  <table class="t">
+    <tr><th>I want to…</th><th>Write</th></tr>
+    <tr><td>A rectangle (player, ball, enemy)</td><td><code>pygame.Rect(x, y, width, height)</code></td></tr>
+    <tr><td>Move while a key is held</td><td><code>keys = pygame.key.get_pressed()</code> · <code>if keys[pygame.K_LEFT]:</code></td></tr>
+    <tr><td>React to one key press</td><td><code>if event.type == pygame.KEYDOWN and event.key == pygame.K_SPACE:</code></td></tr>
+    <tr><td>Check if two things touch</td><td><code>a.colliderect(b)</code></td></tr>
+    <tr><td>Random position</td><td><code>random.randint(0, WIDTH - 30)</code></td></tr>
+    <tr><td>Draw shapes</td><td><code>pygame.draw.rect(...)</code> · <code>pygame.draw.ellipse(...)</code> · <code>pygame.draw.circle(...)</code></td></tr>
+    <tr><td>Show text</td><td><code>screen.blit(font.render("Hi", True, (255, 255, 255)), (x, y))</code></td></tr>
+  </table>
+  <p style="font-size:20px;color:var(--muted);margin-top:12px">📄 The full cheat sheet is in your <b>Event Day Guide</b>.</p>
+</section>
+
+<!-- 15 ─────────────────────────────── -->
+<section class="slide">
+  <div class="kicker">When it goes wrong 🔴</div>
+  <h2>The Pygame problems you'll probably see</h2>
+  <table class="t">
+    <tr><th>You see</th><th>It means</th><th>Fix</th></tr>
+    <tr><td>Window "Not Responding"</td><td>Events aren't checked</td><td>Keep the <code>for event in pygame.event.get():</code> loop</td></tr>
+    <tr><td>A smear or trail</td><td>The screen isn't cleared</td><td><code>screen.fill(...)</code> at the start of DRAW, inside the loop</td></tr>
+    <tr><td>Nothing shows up</td><td>Drawn after <code>flip</code>, or no <code>flip</code></td><td>Order: fill → draw → <b>flip</b></td></tr>
+    <tr><td>Thing moves too fast / slow</td><td>Speed or frame rate</td><td>Change the <code>+=</code> number; keep <code>clock.tick(60)</code></td></tr>
+    <tr><td><code>ModuleNotFoundError: pygame</code></td><td>The venv isn't active</td><td>Look for <code>(.venv)</code></td></tr>
+    <tr><td><code>IndentationError</code></td><td>Code isn't lined up inside the loop</td><td>Everything in the loop is 4 spaces in</td></tr>
+  </table>
+  <div class="callout tip">Pygame errors show in the <b>terminal</b>, not the game window. Read the last line first.</div>
+</section>
+
+<!-- 16 ─────────────────────────────── -->
+<section class="slide title-slide">
+  <div class="kicker">Recap</div>
+  <h1 style="font-size:52px">3 things to remember</h1>
+  <ul class="clean" style="color:#fff">
+    <li data-i="1">The <b>game loop</b>: events → update → draw, 60 times a second</li>
+    <li data-i="2"><b>y grows downward</b>: falling means <code style="background:rgba(255,255,255,.15)">y += speed</code></li>
+    <li data-i="3"><code style="background:rgba(255,255,255,.15)">colliderect</code> checks whether two things are touching</li>
+  </ul>
+  <p class="sub" style="margin-top:26px">You've built a <b>web app</b>, a <b>website</b> and a <b>game</b>. 🎉 Next: choose ONE and plan your own project!</p>
+</section>
+
+<!-- push ─────────────────────────────── -->
+<section class="slide">
+  <div class="kicker">Save your work 📤</div>
+  <h2>Push Session 3 to GitHub, now</h2>
+  <div class="term"><span class="c"># 1. Stop your app first: Ctrl + C (or close the game window)</span><br><span class="c"># 2. Add, save and upload. Works from any folder in your repo</span><br><span class="p">(.venv)&gt;</span> git add -A<br><span class="p">(.venv)&gt;</span> git commit -m "Session 3: catch the ball"<br><span class="p">(.venv)&gt;</span> git push</div>
+  <div class="callout ok frag">🤖 Or type <b>Session 3 done</b> in your AI chat: it helps you push.</div>
+  <div class="callout tip frag">✅ Check: open <b>your fork</b> on github.com. You see <code>session3/catch.py</code>. 🙋 Hands up when you see it.</div>
+  <div class="callout warn frag">⭐ <b>Practice P1–P3</b> is <b>optional, with bonus points</b>: after this session if you have time, or after the Buildathon.</div>
+</section>
+
+</div>
+
+<div id="hud"><span></span></div>
+<div id="num"></div>
+<div id="help">← → navigate · F fullscreen</div>
+<div id="notes"></div>
+
+<script>
+(function(){
+  function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+  // ---------- tiny Python highlighter ----------
+  var PY = /(#.*$)|([fF]?"(?:[^"\\]|\\.)*"|[fF]?'(?:[^'\\]|\\.)*')|\b(import|from|as|if|elif|else|for|in|while|def|return|not|and|or|with|True|False|None)\b|(\bpygame(?:\.\w+)+|\b(?:screen|clock|paddle|ball|font|random|keys)\.\w+)|(\b\d+(?:\.\d+)?\b)/g;
+  var PYC = ['com','str','kw','fn','num'];
+  function hl(line){
+    var out='', last=0, m; PY.lastIndex=0;
+    while((m=PY.exec(line))){
+      out+=esc(line.slice(last,m.index));
+      var cls='';
+      for(var g=1; g<=PYC.length; g++){ if(m[g]!==undefined){ cls=PYC[g-1]; break; } }
+      out+='<span class="tok-'+cls+'">'+esc(m[0])+'</span>';
+      last=m.index+m[0].length;
+    }
+    return out+esc(line.slice(last));
+  }
+  document.querySelectorAll('[data-code]').forEach(function(box){
+    var src=box.querySelector('script').textContent.replace(/^\n/,'');
+    box.innerHTML=src.split('\n').map(function(l,i){
+      return '<span class="line" data-n="'+(i+1)+'"><span class="n">'+(i+1)+'</span>'+hl(l)+'</span>';
+    }).join('');
+  });
+
+  // ---------- flip-book demo on the game-loop slide ----------
+  var cv=document.getElementById('flip');
+  if(cv){
+    var cx=cv.getContext('2d'), frame=0, bx=200, by=0, px=170, dir=1;
+    (function loop(){
+      if(cv.closest('.slide').classList.contains('active')){
+        frame++; by+=4; if(by>cv.height){by=0;bx=30+Math.random()*(cv.width-60);}
+        px+=dir*3; if(px<10||px>cv.width-110) dir*=-1;
+        cx.fillStyle='#141423'; cx.fillRect(0,0,cv.width,cv.height);
+        cx.fillStyle='#00c8ff'; cx.fillRect(px,cv.height-40,100,16);
+        cx.fillStyle='#ffc800'; cx.beginPath(); cx.arc(bx,by,15,0,Math.PI*2); cx.fill();
+        cx.fillStyle='#fff'; cx.font='22px system-ui'; cx.fillText('frame '+frame,14,32);
+        cx.fillStyle='#b39dff'; cx.font='18px Consolas,monospace'; cx.fillText('ball.y = '+Math.round(by),14,60);
+      }
+      requestAnimationFrame(loop);
+    })();
+  }
+
+  // ---------- slides ----------
+  var slides=[].slice.call(document.querySelectorAll('.slide'));
+  var stage=document.getElementById('stage'), notes=document.getElementById('notes');
+  var cur=0, step=0;
+  function parseLines(s){
+    var set={}; (s||'').split(',').forEach(function(p){
+      var r=p.split('-'), a=+r[0], b=+(r[1]||r[0]); for(var i=a;i<=b;i++) set[i]=1;
+    }); return set;
+  }
+  function stepsOf(sl){ return [].slice.call(sl.querySelectorAll('ol.explain li, .frag')); }
+  // shrink code font until it fits its box, in width AND height
+  function fitCode(sl){
+    sl.querySelectorAll('.codewrap').forEach(function(box){
+      var size=19; box.style.setProperty('--fs',size+'px');
+      while((box.scrollWidth>box.clientWidth+1 || box.scrollHeight>box.clientHeight+1) && size>12){ size-=0.5; box.style.setProperty('--fs',size+'px'); }
+    });
+  }
+  function render(){
+    slides.forEach(function(s,i){s.classList.toggle('active',i===cur);});
+    var sl=slides[cur], steps=stepsOf(sl);
+    fitCode(sl);
+    steps.forEach(function(el,i){
+      el.classList.toggle('shown',i<step);
+      el.classList.toggle('current',i===step-1 && el.tagName==='LI');
+    });
+    var curLi=steps[step-1];
+    var isLi=curLi && curLi.tagName==='LI' && curLi.dataset.lines;
+    sl.querySelectorAll('[data-code]').forEach(function(box,bi){
+      var active=isLi && (+(curLi.dataset.box||0)===bi);
+      box.classList.toggle('dim',!!active);
+      var set=active?parseLines(curLi.dataset.lines):{};
+      box.querySelectorAll('.line').forEach(function(l){l.classList.toggle('hl',!!set[l.dataset.n]);});
+    });
+    var n=sl.querySelector('aside.notes');
+    notes.innerHTML='<h5>Trainer notes · slide '+(cur+1)+'</h5>'+(n?n.innerHTML:'<p>No notes.</p>');
+    document.getElementById('num').textContent=(cur+1)+' / '+slides.length;
+    document.querySelector('#hud span').style.width=((cur+1)/slides.length*100)+'%';
+    history.replaceState(null,'','#'+(cur+1)+(step?'.'+step:''));
+  }
+  function next(){ var max=stepsOf(slides[cur]).length; if(step<max){step++;} else if(cur<slides.length-1){cur++;step=0;} render(); }
+  function prev(){ if(step>0){step--;} else if(cur>0){cur--;step=stepsOf(slides[cur]).length;} render(); }
+  function fit(){ var s=Math.min(innerWidth/1280,innerHeight/720)*0.98; stage.style.transform='translate(-50%,-50%) scale('+s+')'; }
+  addEventListener('resize',fit); fit();
+  addEventListener('keydown',function(e){
+    if(['ArrowRight','PageDown',' ','Enter'].indexOf(e.key)>=0){e.preventDefault();next();}
+    else if(['ArrowLeft','PageUp','Backspace'].indexOf(e.key)>=0){e.preventDefault();prev();}
+    else if(e.key==='Home'){cur=0;step=0;render();}
+    else if(e.key==='End'){cur=slides.length-1;step=0;render();}
+    
+    else if(e.key==='f'||e.key==='F'){ if(!document.fullscreenElement) document.documentElement.requestFullscreen(); else document.exitFullscreen(); }
+  });
+  stage.addEventListener('click',function(e){ if(e.clientX>innerWidth/3) next(); else prev(); });
+  var hp=location.hash.slice(1).split('.'), h=parseInt(hp[0],10);
+  if(h>=1&&h<=slides.length){ cur=h-1; step=Math.min(parseInt(hp[1]||'0',10)||0, stepsOf(slides[cur]).length); }
+  render();
+})();
+</script>
+</body>
+</html>

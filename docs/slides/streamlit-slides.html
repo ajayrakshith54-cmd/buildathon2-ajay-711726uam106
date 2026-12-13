@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 1 · Streamlit · Buildathon 2</title>
+<style>
+:root{
+  --navy:#1f2a44; --ink:#1d2433; --muted:#667089; --line:#e3e6ee; --bg:#f6f7fb;
+  --brand:#2f6fed; --st:#ff4b4b; --ok:#1d8a4a; --warn:#c77700; --code:#0f1726; --codeink:#e8ecf4;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#0b1020;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink)}
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform-origin:center center}
+.slide{position:absolute;inset:0;background:var(--bg);border-radius:6px;padding:56px 72px 64px;display:none;flex-direction:column;overflow:hidden}
+.slide.active{display:flex}
+.slide h1{font-size:64px;line-height:1.08;margin:0 0 18px;letter-spacing:-.5px}
+.slide h2{font-size:40px;margin:0 0 6px;letter-spacing:-.3px}
+.kicker{font-size:18px;font-weight:700;color:var(--st);text-transform:uppercase;letter-spacing:.12em;margin-bottom:10px}
+.sub{font-size:22px;color:var(--muted);margin:0 0 26px}
+p,li{font-size:24px;line-height:1.45}
+.big{font-size:30px;line-height:1.4}
+ul.clean{list-style:none;padding:0;margin:0}
+ul.clean li{padding:10px 0 10px 44px;position:relative}
+ul.clean li::before{content:attr(data-i);position:absolute;left:0;top:10px;width:32px;height:32px;border-radius:50%;background:var(--brand);color:#fff;font-size:17px;font-weight:700;display:grid;place-items:center}
+code,.mono{font-family:"Cascadia Code",Consolas,"Courier New",monospace}
+p code,li code,td code{background:#e9edf7;padding:1px 8px;border-radius:6px;font-size:.9em}
+.title-slide{background:linear-gradient(135deg,#1f2a44 0%,#2b3c66 60%,#ff4b4b 160%);color:#fff;justify-content:center}
+.title-slide .sub{color:#c9d3ee}
+.title-slide .kicker{color:#ffb3b3}
+.pill{display:inline-block;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);padding:6px 16px;border-radius:30px;font-size:18px;margin-right:10px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:36px;flex:1;min-height:0}
+.cols.wide-left{grid-template-columns:1.25fr 1fr}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px 26px}
+.card h3{margin:0 0 8px;font-size:24px}
+.card p{font-size:21px;margin:6px 0}
+.eq{display:grid;grid-template-columns:auto auto auto;gap:14px 22px;align-items:center;font-size:26px;margin-top:10px}
+.eq .arrow{color:var(--muted)}
+.flow{display:flex;align-items:center;gap:18px;margin-top:26px}
+.flow .box{flex:1;background:#fff;border:2px solid var(--line);border-radius:16px;padding:20px;text-align:center;font-size:22px}
+.flow .box b{display:block;font-size:26px;margin-bottom:6px}
+.flow .arr{font-size:40px;color:var(--brand)}
+/* code */
+.codewrap{background:var(--code);border-radius:16px;padding:18px 0;overflow:hidden;min-height:0}
+.codewrap .line{display:block;padding:1px 22px 1px 0;font-family:"Cascadia Code",Consolas,"Courier New",monospace;font-size:var(--fs,19px);line-height:1.6;color:var(--codeink);white-space:pre;transition:opacity .25s,background .25s}
+.codewrap .line .n{display:inline-block;width:46px;text-align:right;margin-right:18px;color:#56627d;user-select:none}
+.codewrap.dim .line{opacity:.32}
+.codewrap.dim .line.hl{opacity:1;background:rgba(47,111,237,.28);box-shadow:inset 4px 0 0 #6ea0ff}
+.tok-kw{color:#ff8fa3}.tok-str{color:#a5e38c}.tok-com{color:#8a98b8;font-style:italic}.tok-num{color:#ffc66d}.tok-st{color:#7fc8ff}
+.term{background:#11151f;border-radius:14px;padding:18px 22px;font-size:22px;color:#e8ecf4;font-family:"Cascadia Code",Consolas,monospace;line-height:1.6}
+.term .c{color:#8a98b8;font-style:italic}
+.term .p{color:#4cd08a}
+/* explanation steps */
+ol.explain{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px;overflow:hidden}
+ol.explain li{background:#fff;border:1px solid var(--line);border-left:6px solid var(--line);border-radius:12px;padding:12px 16px;font-size:20px;line-height:1.4;opacity:.0;transform:translateY(6px);transition:all .25s}
+ol.explain li.shown{opacity:.55;transform:none}
+ol.explain li.current{opacity:1;border-left-color:var(--brand);box-shadow:0 6px 18px rgba(31,42,68,.10)}
+ol.explain li b.l{display:inline-block;background:var(--navy);color:#fff;border-radius:6px;font-size:15px;padding:1px 8px;margin-right:8px;vertical-align:2px}
+.frag{opacity:0;transition:opacity .3s}
+.frag.shown{opacity:1}
+/* callouts */
+.callout{border-radius:14px;padding:16px 20px;font-size:22px;margin-top:16px}
+.callout.tip{background:#eef3ff;border-left:6px solid var(--brand)}
+.callout.warn{background:#fff6e5;border-left:6px solid var(--warn)}
+.callout.ok{background:#e9f8ef;border-left:6px solid var(--ok)}
+.callout.bug{background:#fdecec;border-left:6px solid var(--st)}
+table.t{border-collapse:collapse;width:100%;font-size:21px;background:#fff;border-radius:12px;overflow:hidden}
+table.t th,table.t td{border-bottom:1px solid var(--line);padding:10px 14px;text-align:left}
+table.t th{background:#eef1f8}
+/* app mock */
+.mock{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 12px 30px rgba(31,42,68,.12)}
+.mock .bar{background:#eef1f8;padding:8px 14px;font-size:15px;color:var(--muted)}
+.mock .body{padding:20px 26px}
+.mock h4{margin:0 0 6px;font-size:28px}
+.mock .in{border:1px solid #d5dae4;border-radius:8px;padding:8px 12px;font-size:17px;color:#99a;margin:4px 0 12px}
+.mock .lbl{font-size:15px;color:var(--muted)}
+.mock .btn{display:inline-block;border:1px solid #d5dae4;border-radius:8px;padding:8px 14px;font-size:17px}
+.mock .msg{background:#e3f6e8;color:#1d6b34;border-radius:8px;padding:10px 14px;font-size:18px;margin-top:12px}
+.mock .row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+/* reveal answer */
+.answer{font-size:30px;font-weight:700}
+/* chrome */
+#hud{position:fixed;left:0;right:0;bottom:0;height:4px;background:#1c2440;z-index:5}
+#hud span{display:block;height:100%;background:var(--st);width:0;transition:width .3s}
+#num{position:fixed;right:16px;bottom:12px;color:#8b95b3;font-size:14px;z-index:5}
+#help{position:fixed;left:16px;bottom:12px;color:#5f6a88;font-size:13px;z-index:5}
+#notes{position:fixed;left:0;right:0;bottom:0;max-height:42vh;overflow:auto;background:#fffdf3;border-top:4px solid #f0b400;padding:16px 26px 26px;font-size:17px;line-height:1.5;z-index:10;display:none;box-shadow:0 -10px 30px rgba(0,0,0,.25)}
+#notes.open{display:block}
+#notes h5{margin:0 0 6px;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#a07400}
+#notes p,#notes li{font-size:17px;margin:4px 0}
+.slide aside.notes{display:none}
+.slide-foot{position:absolute;left:72px;bottom:22px;font-size:15px;color:#9aa3ba}
+</style>
+</head>
+<body>
+<div id="stage">
+
+<!-- 1 ─────────────────────────────── -->
+<section class="slide title-slide">
+  <div class="kicker">Buildathon 2 · Session 1 of 3</div>
+  <h1>Streamlit:<br>web apps with only Python</h1>
+  <p class="sub">In 40 minutes, you'll build and run your own BMI Calculator web app.</p>
+  <div><span class="pill">⚡ No HTML</span><span class="pill">⚡ No CSS</span><span class="pill">⚡ Just Python</span></div>
+</section>
+
+<!-- 2 ─────────────────────────────── -->
+<section class="slide">
+  <div class="kicker">Today's goal</div>
+  <h2>This is what you'll build 👇</h2>
+  <p class="sub">A BMI Calculator: type your height and weight, click, and get your result.</p>
+  <div class="cols wide-left">
+    <div class="mock">
+      <div class="bar">localhost:8501</div>
+      <div class="body">
+        <h4>💪 BMI Calculator</h4>
+        <div class="lbl">Find out your Body Mass Index in seconds.</div>
+        <div class="lbl" style="margin-top:12px">Your name</div><div class="in">Priya</div>
+        <div class="row"><div><div class="lbl">Height (cm)</div><div class="in">170</div></div><div><div class="lbl">Weight (kg)</div><div class="in">65</div></div></div>
+        <span class="btn">Calculate my BMI</span>
+        <div class="msg">Priya, your BMI is 22.5: Normal 🎈</div>
+      </div>
+    </div>
+    <div>
+      <ul class="clean">
+        <li data-i="1">Inputs: name, height, weight</li>
+        <li data-i="2">A button that calculates</li>
+        <li data-i="3">Coloured results with <code>if / elif</code></li>
+        <li data-i="4">Metrics, tips, balloons 🎈</li>
+      </ul>
+      <div class="callout tip">About 40 lines of Python. That's it.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 ─────────────────────────────── -->
+<section class="slide">
+  <div class="kicker">What is Streamlit?</div>
+  <h2>You already know <code>print()</code> and <code>input()</code></h2>
+  <p class="sub">Streamlit gives you the same ideas, but on a web page.</p>
+  <div class="eq">
+    <code>print("Hi")</code><span class="arrow">→</span><span><code>st.write("Hi")</code> &nbsp;writes on a web page</span>
+    <code>input("Name")</code><span class="arrow">→</span><span><code>st.text_input("Name")</code> &nbsp;a nice input box</span>
+    <span class="mono">python file.py</span><span class="arrow">→</span><span><code>streamlit run file.py</code> &nbsp;opens it in the browser</span>
+  </div>
+  <div class="flow frag">
+    <div class="box"><b>🐍 You write</b>Python with <code>st.</code> commands</div>
+    <div class="arr">➜</div>
+    <div class="box"><b>⚡ Streamlit</b>turns it into a web page</div>
+    <div class="arr">➜</div>
+    <div class="box"><b>🌐 Browser</b>shows your app</div>
+  </div>
+</section>
+
+<!-- 4 ─────────────────────────────── -->
+<section class="slide">
+  <div class="kicker">Step 1 · Hello, Streamlit</div>
+  <h2>Create <code>session1/bmi.py</code></h2>
+  <div class="cols wide-left">
+    <div class="codewrap" data-code><script type="text/plain">import streamlit as st
+
+st.title("💪 BMI Calculator")
+st.write("Find out your Body Mass Index in seconds.")</script></div>
+    <ol class="explain">
+      <li data-lines="1"><b class="l">line 1</b><code>import streamlit as st</code>: load Streamlit and give it a <b>short nickname</b>, <code>st</code>. Every command starts with <code>st.</code></li>
+      <li data-lines="3"><b class="l">line 3</b><code>st.title(...)</code>: a big heading at the top of the page.</li>
+      <li data-lines="4"><b class="l">line 4</b><code>st.write(...)</code>: normal text, like <code>print</code> but on the page.</li>
+    </ol>
+  </div>
+  <div class="term frag"><span class="c"># Go into the session1 folder, then start the app</span><br><span class="p">(.venv)&gt;</span> cd session1<br><span class="p">(.venv)&gt;</span> streamlit run bmi.py</div>
+</section>
+
+<!-- 5 ─────────────────────────────── -->
+<section class="slide">
+  <div class="kicker">Step 2 · Inputs</div>
+  <h2>Let the user type things</h2>
+  <div class="cols wide-left">
+    <div class="codewrap" data-code><script type="text/plain">name = st.text_input("Your name")
+col1, col2 = st.columns(2)
+height_cm = col1.number_input("Height (cm)", min_value=100, max_value=250, value=170)
+weight_kg = col2.number_input("Weight (kg)", min_value=20, max_value=200, value=65)
+
+st.write(name, height_cm, weight_kg)    # temporary</script></div>
+    <ol class="explain">
+      <li data-lines="1"><b class="l">line 1</b>A text box labelled "Your name". Whatever the user types is <b>returned</b> and stored in <code>name</code>, just like <code>input()</code>.</li>
+      <li data-lines="2"><b class="l">line 2</b>Split the page into <b>2 columns</b> side by side: <code>col1</code> and <code>col2</code>.</li>
+      <li data-lines="3-4"><b class="l">lines 3–4</b>Number boxes, one in each column. <code>min_value</code>/<code>max_value</code> set the allowed range, and <code>value</code> is the starting number.</li>
+      <li data-lines="6"><b class="l">line 6</b>Temporary: show the values live. Type in the boxes and watch them change. Delete this line after.</li>
+    </ol>
+  </div>
+</section>
+
+<!-- 6 ─────────────────────────────── -->
+<section class="slide">
+  <div class="kicker">Step 3 · Button + formula</div>
+  <h2>Do something when the user clicks</h2>
+  <div class="cols wide-left">
+    <div class="codewrap" data-code><script type="text/plain">if st.button("Calculate my BMI"):
+    bmi = weight_kg / (height_cm / 100) ** 2
+    st.write(f"{name}, your BMI is {bmi:.1f}")</script></div>
+    <ol class="explain">
+      <li data-lines="1"><b class="l">line 1</b><code>st.button</code> draws a button. It's <code>True</code> <b>only right after a click</b>, so the code inside the <code>if</code> runs only then.</li>
+      <li data-lines="2"><b class="l">line 2</b>The BMI formula: weight ÷ (height in <b>metres</b>)². <code>/ 100</code> turns cm into m, and <code>** 2</code> means squared.</li>
+      <li data-lines="3"><b class="l">line 3</b>An <b>f-string</b> puts variables inside text with <code>{ }</code>. <code>:.1f</code> means 1 decimal place.</li>
+    </ol>
+  </div>
+  <div class="callout bug frag">🐛 <b>Bug demo:</b> first type <code>st.write("Your BMI is " + bmi)</code>, then run it. You get a red <b>TypeError</b>: <i>can only concatenate str</i>. You can't add text and a number. Fix: use an f-string.</div>
+</section>
+
+<!-- 7 ─────────────────────────────── -->
+<section class="slide">
+  <div class="kicker">Step 4 · Categories with if / elif</div>
+  <h2>A different message for each range</h2>
+  <div class="cols wide-left">
+    <div class="codewrap" data-code><script type="text/plain">    if bmi < 18.5:
+        category, tip = "Underweight", "Add healthy calories."
+        st.warning(f"{name}, your BMI is {bmi:.1f}: {category}")
+    elif bmi < 25:
+        category, tip = "Normal", "Great! Keep it up."
+        st.success(f"{name}, your BMI is {bmi:.1f}: {category}")
+        st.balloons()
+    elif bmi < 30:
+        category, tip = "Overweight", "Try a 30-minute walk daily."
+        st.warning(f"{name}, your BMI is {bmi:.1f}: {category}")
+    else:
+        category, tip = "Obese", "Talk to a doctor."
+        st.error(f"{name}, your BMI is {bmi:.1f}: {category}")</script></div>
+    <ol class="explain">
+      <li data-lines="1"><b class="l">line 1</b>Still <b>inside</b> the button's <code>if</code> (4 spaces). Python checks from the top: is it below 18.5?</li>
+      <li data-lines="2"><b class="l">line 2</b>Two variables at once: <code>category</code> gets the first value, <code>tip</code> the second.</li>
+      <li data-lines="3,6,10,13"><b class="l">colours</b><code>st.success</code> = green, <code>st.warning</code> = yellow, <code>st.error</code> = red. Pick the colour by the result.</li>
+      <li data-lines="4,8,11"><b class="l">elif / else</b>Only the <b>first</b> true branch runs. <code>else</code> catches everything left.</li>
+      <li data-lines="7"><b class="l">line 7</b><code>st.balloons()</code>: a celebration 🎈 for a normal BMI.</li>
+    </ol>
+  </div>
+</section>
+
+<!-- 8 ─────────────────────────────── -->
+<section class="slide">
+  <div class="kicker">🔮 Predict!</div>
+  <h2>Before we run it…</h2>
+  <div class="cols">
+    <div class="card"><h3>Height 170 cm, weight 65 kg</h3><p>Which colour box appears?</p><p class="answer frag" style="color:var(--ok)">🟢 Green: Normal (22.5) + 🎈 balloons</p></div>
+    <div class="card"><h3>Height 170 cm, weight 120 kg</h3><p>Which colour box appears?</p><p class="answer frag" style="color:var(--st)">🔴 Red: Obese (41.5)</p></div>
+  </div>
+  <div class="callout tip frag">Now run it and check. Were you right? 🙌</div>
+</section>
+
+<!-- 9 ─────────────────────────────── -->
+<section class="slide">
+  <div class="kicker">Step 5 · Metrics + tip</div>
+  <h2>Make the result look great</h2>
+  <div class="cols wide-left">
+    <div class="codewrap" data-code><script type="text/plain">    m1, m2 = st.columns(2)
+    m1.metric("BMI", f"{bmi:.1f}")
+    m2.metric("Category", category)
+    st.info(f"💡 Tip: {tip}")</script></div>
+    <ol class="explain">
+      <li data-lines="1"><b class="l">line 1</b>Two more columns, for the result cards.</li>
+      <li data-lines="2-3"><b class="l">lines 2–3</b><code>metric</code> shows a big number with a small label, like a dashboard.</li>
+      <li data-lines="4"><b class="l">line 4</b>A blue info box with the tip we chose in the <code>if/elif</code>.</li>
+    </ol>
+  </div>
+  <div class="callout warn frag">⚠️ Still <b>inside</b> the button's <code>if</code> (4 spaces in). Otherwise you'll get <code>NameError: bmi is not defined</code> before anyone clicks.</div>
+</section>
+
+<!-- 10 ─────────────────────────────── -->
+<section class="slide">
+  <div class="kicker">🎨 Make it yours (5 min)</div>
+  <h2>Pick ONE and add it</h2>
+  <div class="cols">
+    <div>
+      <div class="card" style="margin-bottom:16px"><h3>1 · Sidebar</h3><p>A table of BMI ranges in <code>with st.sidebar:</code></p></div>
+      <div class="card"><h3>2 · Age</h3><p>An <code>st.slider</code> for age, plus a special message for under-18s</p></div>
+    </div>
+    <div>
+      <div class="card" style="margin-bottom:16px"><h3>3 · Your style</h3><p>Your own emoji, title and tips, plus <code>st.image(...)</code></p></div>
+      <div class="card"><h3>4 · ⭐ Water goal</h3><p>"Drink about <code>weight_kg * 0.033</code> litres of water a day"</p></div>
+    </div>
+  </div>
+  <div class="callout ok">🍫 The 3 most creative ones go on the projector!</div>
+</section>
+
+<!-- 11 ─────────────────────────────── -->
+<section class="slide">
+  <div class="kicker">The big idea 🐟</div>
+  <h2>Streamlit reruns your WHOLE file on every click</h2>
+  <div class="cols">
+    <div>
+      <p style="margin:0 0 8px;font-weight:700;color:var(--st)">❌ Always shows 1. Why?</p>
+      <div class="codewrap" data-code><script type="text/plain">count = 0
+if st.button("Add 1"):
+    count += 1
+st.write("Count:", count)</script></div>
+      <ol class="explain" style="margin-top:12px">
+        <li data-lines="1"><b class="l">the problem</b>Every click restarts the file from line 1, so <code>count = 0</code> runs <b>again</b>. Streamlit forgets, like a goldfish 🐟.</li>
+      </ol>
+    </div>
+    <div class="frag">
+      <p style="margin:0 0 8px;font-weight:700;color:var(--ok)">✅ Remembers: use session_state</p>
+      <div class="codewrap"><span class="line"><span class="n">1</span><span class="tok-kw">if</span> <span class="tok-str">"count"</span> <span class="tok-kw">not in</span> <span class="tok-st">st.session_state</span>:</span><span class="line"><span class="n">2</span>    <span class="tok-st">st.session_state</span>.count = <span class="tok-num">0</span></span><span class="line"><span class="n">3</span><span class="tok-kw">if</span> <span class="tok-st">st.button</span>(<span class="tok-str">"Add 1"</span>):</span><span class="line"><span class="n">4</span>    <span class="tok-st">st.session_state</span>.count += <span class="tok-num">1</span></span><span class="line"><span class="n">5</span><span class="tok-st">st.write</span>(<span class="tok-str">"Count:"</span>, <span class="tok-st">st.session_state</span>.count)</span></div>
+      <div class="callout tip" style="font-size:19px"><code>st.session_state</code> is Streamlit's <b>notebook</b>. It survives reruns. Lines 1–2 only run the <b>very first</b> time.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 12 ─────────────────────────────── -->
+<section class="slide">
+  <div class="kicker">Cheat sheet</div>
+  <h2>The Streamlit commands you'll use most</h2>
+  <table class="t">
+    <tr><th>I want to…</th><th>Use</th><th>Returns</th></tr>
+    <tr><td>Show text / a heading</td><td><code>st.write()</code> · <code>st.title()</code> · <code>st.header()</code></td><td>-</td></tr>
+    <tr><td>Get text / a number</td><td><code>st.text_input()</code> · <code>st.number_input()</code></td><td>what was typed</td></tr>
+    <tr><td>Pick from options</td><td><code>st.selectbox()</code> · <code>st.radio()</code> · <code>st.slider()</code></td><td>the choice</td></tr>
+    <tr><td>React to a click</td><td><code>if st.button("…"):</code></td><td><code>True</code> once</td></tr>
+    <tr><td>Coloured message</td><td><code>st.success</code> · <code>st.warning</code> · <code>st.error</code> · <code>st.info</code></td><td>-</td></tr>
+    <tr><td>Layout</td><td><code>st.columns(2)</code> · <code>with st.sidebar:</code> · <code>st.tabs()</code></td><td>-</td></tr>
+    <tr><td>Show data</td><td><code>st.metric</code> · <code>st.table</code> · <code>st.bar_chart</code></td><td>-</td></tr>
+    <tr><td>Remember between clicks</td><td><code>st.session_state</code></td><td>-</td></tr>
+  </table>
+  <p style="font-size:20px;color:var(--muted);margin-top:14px">📄 The full cheat sheet is in your <b>Event Day Guide</b>.</p>
+</section>
+
+<!-- 13 ─────────────────────────────── -->
+<section class="slide">
+  <div class="kicker">When it goes red 🔴</div>
+  <h2>The 4 errors you'll probably see</h2>
+  <table class="t">
+    <tr><th>You see</th><th>It means</th><th>Fix</th></tr>
+    <tr><td><code>streamlit</code> is not recognized</td><td>The venv isn't active</td><td>Look for <code>(.venv)</code>, or run <code>python -m streamlit run bmi.py</code></td></tr>
+    <tr><td><code>TypeError: can only concatenate str</code></td><td>Text + number</td><td>Use an f-string: <code>f"BMI {bmi}"</code></td></tr>
+    <tr><td><code>NameError: … is not defined</code></td><td>A typo, or used before it was created</td><td>Check spelling and indentation</td></tr>
+    <tr><td><code>StreamlitDuplicateElementId</code></td><td>Two widgets with the same label</td><td>Change a label, or add <code>key="something"</code></td></tr>
+  </table>
+  <div class="callout tip">Always read the <b>last line</b> of the error first, then the line number. Still stuck? Ask your AI tutor, then raise your hand.</div>
+</section>
+
+<!-- 14 ─────────────────────────────── -->
+<section class="slide title-slide">
+  <div class="kicker">Recap</div>
+  <h1 style="font-size:52px">3 things to remember</h1>
+  <ul class="clean" style="color:#fff">
+    <li data-i="1"><code style="background:rgba(255,255,255,.15)">streamlit run file.py</code> starts it, and <b>saving</b> updates it</li>
+    <li data-i="2">Inputs <b>return</b> values, and <code style="background:rgba(255,255,255,.15)">if st.button(...)</code> reacts to clicks</li>
+    <li data-i="3">The script <b>reruns every time</b>, so use <code style="background:rgba(255,255,255,.15)">session_state</code> to remember</li>
+  </ul>
+  <p class="sub" style="margin-top:26px">Stop the app with <b>Ctrl + C</b>. Next up: 🌐 <b>Flask</b>, how real websites work.</p>
+</section>
+
+<!-- push ─────────────────────────────── -->
+<section class="slide">
+  <div class="kicker">Save your work 📤</div>
+  <h2>Push Session 1 to GitHub, now</h2>
+  <div class="term"><span class="c"># 1. Stop your app first: Ctrl + C</span><br><span class="c"># 2. Add, save and upload. Works from any folder in your repo</span><br><span class="p">(.venv)&gt;</span> git add -A<br><span class="p">(.venv)&gt;</span> git commit -m "Session 1: BMI calculator"<br><span class="p">(.venv)&gt;</span> git push</div>
+  <div class="callout ok frag">🤖 Or type <b>Session 1 done</b> in your AI chat: it helps you push.</div>
+  <div class="callout tip frag">✅ Check: open <b>your fork</b> on github.com. You see <code>session1/bmi.py</code>. 🙋 Hands up when you see it.</div>
+  <div class="callout warn frag">⭐ <b>Practice S1–S3</b> is <b>optional, with bonus points</b>: after this session if you have time, or after the Buildathon.</div>
+</section>
+
+</div>
+
+<div id="hud"><span></span></div>
+<div id="num"></div>
+<div id="help">← → navigate · F fullscreen</div>
+<div id="notes"></div>
+
+<script>
+(function(){
+  // ---------- tiny Python highlighter ----------
+  var KW = /\b(import|from|as|if|elif|else|for|in|while|def|return|not|and|or|with|True|False|None)\b/;
+  var RE = /(#.*$)|([fF]?"(?:[^"\\]|\\.)*"|[fF]?'(?:[^'\\]|\\.)*')|\b(import|from|as|if|elif|else|for|in|while|def|return|not|and|or|with|True|False|None)\b|(\bst\.\w+)|(\b\d+(?:\.\d+)?\b)/g;
+  function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+  function hl(line){
+    var out='', last=0, m; RE.lastIndex=0;
+    while((m=RE.exec(line))){
+      out+=esc(line.slice(last,m.index));
+      var cls=m[1]?'com':m[2]?'str':m[3]?'kw':m[4]?'st':'num';
+      out+='<span class="tok-'+cls+'">'+esc(m[0])+'</span>';
+      last=m.index+m[0].length;
+    }
+    return out+esc(line.slice(last));
+  }
+  document.querySelectorAll('[data-code]').forEach(function(box){
+    var src=box.querySelector('script').textContent.replace(/^\n/,'');
+    box.innerHTML=src.split('\n').map(function(l,i){
+      return '<span class="line" data-n="'+(i+1)+'"><span class="n">'+(i+1)+'</span>'+hl(l)+'</span>';
+    }).join('');
+  });
+
+  // ---------- slides ----------
+  var slides=[].slice.call(document.querySelectorAll('.slide'));
+  var stage=document.getElementById('stage'), notes=document.getElementById('notes');
+  var cur=0, step=0;
+  function parseLines(s){
+    var set={}; (s||'').split(',').forEach(function(p){
+      var r=p.split('-'), a=+r[0], b=+(r[1]||r[0]); for(var i=a;i<=b;i++) set[i]=1;
+    }); return set;
+  }
+  function stepsOf(sl){ return [].slice.call(sl.querySelectorAll('ol.explain li, .frag')); }
+  // shrink code font until the longest line fits its box
+  function fitCode(sl){
+    sl.querySelectorAll('.codewrap').forEach(function(box){
+      var size=19; box.style.setProperty('--fs',size+'px');
+      while(box.scrollWidth>box.clientWidth+1 && size>12){ size-=0.5; box.style.setProperty('--fs',size+'px'); }
+    });
+  }
+  function render(){
+    slides.forEach(function(s,i){s.classList.toggle('active',i===cur);});
+    var sl=slides[cur], steps=stepsOf(sl);
+    fitCode(sl);
+    steps.forEach(function(el,i){
+      el.classList.toggle('shown',i<step);
+      el.classList.toggle('current',i===step-1 && el.tagName==='LI');
+    });
+    // highlight code lines for the current explanation step
+    sl.querySelectorAll('[data-code]').forEach(function(box){
+      var curLi=steps[step-1];
+      var active=curLi && curLi.tagName==='LI' && curLi.dataset.lines && box.closest('.slide')===sl &&
+                 (box.parentNode.contains(curLi) || box.parentNode.parentNode.contains(curLi));
+      box.classList.toggle('dim',!!active);
+      var set=active?parseLines(curLi.dataset.lines):{};
+      box.querySelectorAll('.line').forEach(function(l){l.classList.toggle('hl',!!set[l.dataset.n]);});
+    });
+    var n=sl.querySelector('aside.notes');
+    notes.innerHTML='<h5>Trainer notes · slide '+(cur+1)+'</h5>'+(n?n.innerHTML:'<p>No notes.</p>');
+    document.getElementById('num').textContent=(cur+1)+' / '+slides.length;
+    document.querySelector('#hud span').style.width=((cur+1)/slides.length*100)+'%';
+    history.replaceState(null,'','#'+(cur+1)+(step?'.'+step:''));
+  }
+  function next(){ var max=stepsOf(slides[cur]).length; if(step<max){step++;} else if(cur<slides.length-1){cur++;step=0;} render(); }
+  function prev(){ if(step>0){step--;} else if(cur>0){cur--;step=stepsOf(slides[cur]).length;} render(); }
+  function fit(){ var s=Math.min(innerWidth/1280,innerHeight/720)*0.98; stage.style.transform='translate(-50%,-50%) scale('+s+')'; }
+  addEventListener('resize',fit); fit();
+  addEventListener('keydown',function(e){
+    if(['ArrowRight','PageDown',' ','Enter'].indexOf(e.key)>=0){e.preventDefault();next();}
+    else if(['ArrowLeft','PageUp','Backspace'].indexOf(e.key)>=0){e.preventDefault();prev();}
+    else if(e.key==='Home'){cur=0;step=0;render();}
+    else if(e.key==='End'){cur=slides.length-1;step=0;render();}
+    
+    else if(e.key==='f'||e.key==='F'){ if(!document.fullscreenElement) document.documentElement.requestFullscreen(); else document.exitFullscreen(); }
+  });
+  stage.addEventListener('click',function(e){ if(e.clientX>innerWidth/3) next(); else prev(); });
+  // deep link: #5 = slide 5, #5.2 = slide 5 at step 2
+  var hp=location.hash.slice(1).split('.'), h=parseInt(hp[0],10);
+  if(h>=1&&h<=slides.length){ cur=h-1; step=Math.min(parseInt(hp[1]||'0',10)||0, stepsOf(slides[cur]).length); }
+  render();
+})();
+</script>
+</body>
+</html>

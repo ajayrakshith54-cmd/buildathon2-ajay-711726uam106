@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 1 · Streamlit: BMI Calculator · Buildathon 2 · Student Guide</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--ink:#1d2433;--muted:#6b7385;--line:#e3e6ee;--brand:#2f6fed;--ok:#1d8a4a;--code:#0f1726;--codeink:#e8ecf4}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header.top{position:sticky;top:0;z-index:20;display:flex;gap:14px;align-items:center;padding:10px 18px;background:#1f2a44;color:#fff}
+header .site{font-weight:700;white-space:nowrap}
+#menu{display:none;background:none;border:0;color:#fff;font-size:22px;cursor:pointer}
+.progress{display:flex;align-items:center;gap:10px;margin-left:auto;font-size:14px}
+.progress[hidden]{display:none}
+.progress .bar{width:180px;height:10px;background:#3a4766;border-radius:6px;overflow:hidden}
+.progress .bar span{display:block;height:100%;width:0;background:#4cd08a;transition:width .3s}
+.progress button{background:none;border:1px solid #6c7aa0;color:#cfd6ea;border-radius:6px;padding:2px 8px;cursor:pointer;font-size:12px}
+.layout{display:flex;max-width:1280px;margin:0 auto}
+nav.side{width:270px;flex:none;padding:22px 14px;position:sticky;top:48px;height:calc(100vh - 48px);overflow:auto;border-right:1px solid var(--line)}
+nav.side h4{margin:16px 8px 6px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+nav.side a{display:block;padding:6px 10px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:14.5px}
+nav.side a:hover{background:#e9edf7}nav.side a.active{background:var(--brand);color:#fff}
+main{flex:1;min-width:0;padding:28px 40px 80px;max-width:940px}
+main h1{font-size:30px;line-height:1.25;margin:.2em 0 .6em}
+main h2{font-size:22px;margin:1.8em 0 .6em;padding:12px 16px;background:var(--card);border:1px solid var(--line);border-radius:12px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+main h2.todo{border-left:6px solid var(--brand)}
+main h2.done{border-left-color:var(--ok);background:#eefaf2}
+main h2.done::before{content:"✅";}
+.done-toggle{margin-left:auto;font-size:14px;font-weight:600;color:var(--muted);cursor:pointer;user-select:none;display:flex;gap:6px;align-items:center}
+.done-toggle input{width:20px;height:20px;cursor:pointer}
+main h3{font-size:18px;margin:1.5em 0 .5em}
+a{color:var(--brand)}
+.tw{overflow-x:auto;margin:1em 0}
+table{border-collapse:collapse;width:100%;background:var(--card);font-size:15px}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#eef1f8}
+code{background:#eef1f8;padding:1px 6px;border-radius:5px;font-size:.92em}
+.codebox{position:relative;margin:1em 0}
+pre{background:var(--code);color:var(--codeink);padding:16px 18px;border-radius:12px;overflow-x:auto;font-size:14px;line-height:1.55;margin:0}
+pre code{background:none;padding:0;color:inherit;font-size:inherit}
+pre .cm{color:#8fa0bf;font-style:italic}
+.copy{position:absolute;top:8px;right:8px;background:#2b3a5c;color:#fff;border:0;border-radius:6px;padding:4px 10px;font-size:12px;cursor:pointer;opacity:.85}
+.copy:hover{opacity:1}
+details{margin:.6em 0 1.2em;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 14px}
+details summary{cursor:pointer;color:var(--brand);font-weight:600}
+details[open] summary{margin-bottom:8px}
+blockquote{margin:1em 0;padding:10px 16px;background:#fff8e6;border-left:5px solid #f0b400;border-radius:8px}
+blockquote p{margin:.3em 0}
+li.task-list-item{list-style:none;margin-left:-1.4em}
+li.task-list-item input,input.cell-check{width:18px;height:18px;vertical-align:-3px;margin-right:8px;cursor:pointer}
+li.task-list-item.checked{color:var(--muted);text-decoration:line-through}
+hr{border:0;border-top:1px solid var(--line);margin:2em 0}
+@media (max-width:900px){
+  #menu{display:block}.progress .bar{width:90px}
+  nav.side{position:fixed;left:0;top:48px;background:var(--bg);z-index:15;transform:translateX(-100%);transition:transform .2s;box-shadow:4px 0 16px rgba(0,0,0,.1)}
+  nav.side.open{transform:none}
+  main{padding:18px 16px 60px}main h1{font-size:24px}main h2{font-size:19px}
+}
+@media print{header.top,nav.side,.copy,.done-toggle{display:none}main{padding:0}}
+</style>
+</head>
+<body>
+<header class="top">
+  <button id="menu" aria-label="Menu">☰</button>
+  <span class="site">Buildathon 2 · Student Guide</span>
+  <div class="progress" hidden><div class="bar"><span></span></div><b class="count"></b><button class="reset">Reset</button></div>
+</header>
+<div class="layout">
+<nav class="side"><h4>Start</h4>
+<a href="index.html">Buildathon 2: Student Kit</a>
+<a href="01-prerequisites.html">Get Ready Before You Come</a>
+<a href="04-ai-tutor-guide.html">Your AI Tutor Starts Here</a>
+<h4>Learn (type-along)</h4>
+<a href="learn-session-1-streamlit.html" class="active">Session 1 · Streamlit: BMI Calculator</a>
+<a href="learn-session-2-flask.html">Session 2 · Flask: Guestbook website</a>
+<a href="learn-session-3-pygame.html">Session 3 · Pygame: Catch the Ball</a>
+<h4>Slides</h4>
+<a href="slides/streamlit-slides.html">🖥️ Streamlit slides</a>
+<a href="slides/flask-slides.html">🖥️ Flask slides</a>
+<a href="slides/pygame-slides.html">🖥️ Pygame slides</a>
+<h4>Practice</h4>
+<a href="03-practice.html">Buildathon 2: Practice Exercises</a>
+<h4>Event day</h4>
+<a href="02-buildathon-day-guide.html">Event Day</a></nav>
+<main data-page="learn-session-1-streamlit">
+<h1 id="session-1--streamlit-bmi-calculator">Session 1 · Streamlit: BMI Calculator</h1>
+<blockquote>
+<p>🖥️ <strong>Slides:</strong> <a href="slides/streamlit-slides.html">Streamlit slides</a> (on the website: press → to step through the code line by line, <strong>F</strong> for fullscreen)
+<strong>Your file:</strong> <code>session1/bmi.py</code> · <strong>Fell behind?</strong> Copy the step you missed, or the full code at the end, and catch up.
+🤖 <strong>Tell your AI tutor:</strong> <code>Session 1 started</code> (at the start) and <code>Session 1 done</code> (at the end).</p>
+</blockquote>
+<p><strong>You'll learn:</strong> how to run a Streamlit app, inputs, a button, <code>if / elif</code>, layout with columns, and the big idea: <strong>the script reruns on every click</strong>.</p>
+<hr />
+<h2 id="step-1-hello-streamlit" class="todo">Step 1: Hello, Streamlit<label class="done-toggle"><input type="checkbox" data-key="h-step-1-hello-streamlit"> Done</label></h2>
+<p>Create the folder <code>session1</code> and the file <code>session1/bmi.py</code>:</p>
+<pre><code class="language-python">import streamlit as st
+
+st.title(&quot;💪 BMI Calculator&quot;)
+st.write(&quot;Find out your Body Mass Index in seconds.&quot;)
+</code></pre>
+<pre><code class="language-powershell"><span class="cm"># Go into the session1 folder (from the main repo folder)</span>
+cd session1
+
+<span class="cm"># Start the app. It opens in the browser at http://localhost:8501 (Ctrl+C to stop)</span>
+streamlit run bmi.py
+</code></pre>
+<p><strong>What it means:</strong></p>
+<ul>
+<li><code>import streamlit as st</code>: load Streamlit, with the short nickname <code>st</code>.</li>
+<li><code>st.title(...)</code>: a big heading. <code>st.write(...)</code>: normal text, like <code>print</code> but on the web page.</li>
+<li><strong>Save</strong> the file and the page updates (click <strong>Rerun</strong>, or tick <strong>Always rerun</strong> at the top-right). First time, if it asks for an email, just press Enter.</li>
+</ul>
+<hr />
+<h2 id="step-2-inputs" class="todo">Step 2: Inputs<label class="done-toggle"><input type="checkbox" data-key="h-step-2-inputs"> Done</label></h2>
+<p>Add <strong>below</strong> the previous lines:</p>
+<pre><code class="language-python">name = st.text_input(&quot;Your name&quot;)
+col1, col2 = st.columns(2)
+height_cm = col1.number_input(&quot;Height (cm)&quot;, min_value=100, max_value=250, value=170)
+weight_kg = col2.number_input(&quot;Weight (kg)&quot;, min_value=20, max_value=200, value=65)
+</code></pre>
+<p><strong>What it means:</strong></p>
+<ul>
+<li>Each input <strong>returns</strong> what the user typed, like <code>input()</code>. It's stored in the variable on the left.</li>
+<li><code>st.columns(2)</code> makes 2 columns side by side. <code>col1.</code> and <code>col2.</code> put things in each.</li>
+<li><code>min_value</code>, <code>max_value</code> and <code>value</code> set the allowed range and the starting number.</li>
+</ul>
+<hr />
+<h2 id="step-3-button--formula" class="todo">Step 3: Button + formula<label class="done-toggle"><input type="checkbox" data-key="h-step-3-button--formula"> Done</label></h2>
+<pre><code class="language-python">if st.button(&quot;Calculate my BMI&quot;):
+    bmi = weight_kg / (height_cm / 100) ** 2
+    st.write(f&quot;{name}, your BMI is {bmi:.1f}&quot;)
+</code></pre>
+<p><strong>What it means:</strong></p>
+<ul>
+<li><code>st.button</code> is <code>True</code> <strong>only right after a click</strong>, so the indented lines run only then.</li>
+<li>BMI = weight ÷ (height in metres)². <code>/ 100</code> turns cm into m, and <code>** 2</code> means squared.</li>
+<li>An <strong>f-string</strong> (<code>f&quot;...&quot;</code>) puts variables inside <code>{ }</code>. <code>:.1f</code> means 1 decimal place.</li>
+<li>⚠️ <code>&quot;Your BMI is &quot; + bmi</code> gives a <strong>TypeError</strong>: you can't add text and a number. Use an f-string.</li>
+</ul>
+<hr />
+<h2 id="step-4-categories-with-if--elif" class="todo">Step 4: Categories with if / elif<label class="done-toggle"><input type="checkbox" data-key="h-step-4-categories-with-if--elif"> Done</label></h2>
+<p><strong>Replace</strong> the <code>st.write(...)</code> line inside the button with:</p>
+<pre><code class="language-python">    if bmi &lt; 18.5:
+        category, tip = &quot;Underweight&quot;, &quot;Add healthy calories: nuts, milk, eggs.&quot;
+        st.warning(f&quot;{name}, your BMI is {bmi:.1f}: {category}&quot;)
+    elif bmi &lt; 25:
+        category, tip = &quot;Normal&quot;, &quot;Great! Keep up the activity and balanced food.&quot;
+        st.success(f&quot;{name}, your BMI is {bmi:.1f}: {category}&quot;)
+        st.balloons()
+    elif bmi &lt; 30:
+        category, tip = &quot;Overweight&quot;, &quot;Try a 30-minute walk every day.&quot;
+        st.warning(f&quot;{name}, your BMI is {bmi:.1f}: {category}&quot;)
+    else:
+        category, tip = &quot;Obese&quot;, &quot;Talk to a doctor about a healthy plan.&quot;
+        st.error(f&quot;{name}, your BMI is {bmi:.1f}: {category}&quot;)
+</code></pre>
+<p><strong>What it means:</strong></p>
+<ul>
+<li>Python checks the conditions <strong>top to bottom</strong> and runs only the <strong>first</strong> one that's true.</li>
+<li><code>category, tip = &quot;A&quot;, &quot;B&quot;</code> fills two variables in one line.</li>
+<li><code>st.success</code> = green, <code>st.warning</code> = yellow, <code>st.error</code> = red, <code>st.info</code> = blue.</li>
+</ul>
+<hr />
+<h2 id="step-5-metrics--tip" class="todo">Step 5: Metrics + tip<label class="done-toggle"><input type="checkbox" data-key="h-step-5-metrics--tip"> Done</label></h2>
+<p>Still <strong>inside</strong> the button's <code>if</code> (4 spaces in):</p>
+<pre><code class="language-python">    m1, m2 = st.columns(2)
+    m1.metric(&quot;BMI&quot;, f&quot;{bmi:.1f}&quot;)
+    m2.metric(&quot;Category&quot;, category)
+    st.info(f&quot;💡 Tip: {tip}&quot;)
+</code></pre>
+<p><strong>What it means:</strong> <code>metric</code> shows a big number with a small label, like a dashboard. If you get <code>NameError: bmi is not defined</code>, your indentation is wrong: these lines must be inside the <code>if</code>.</p>
+<hr />
+<h2 id="the-big-idea-streamlit-reruns-your-whole-file-">The big idea: Streamlit reruns your whole file 🐟</h2>
+<pre><code class="language-python">if &quot;count&quot; not in st.session_state:
+    st.session_state.count = 0
+if st.button(&quot;Add 1&quot;):
+    st.session_state.count += 1
+st.write(&quot;Count:&quot;, st.session_state.count)
+</code></pre>
+<ul>
+<li>Every click runs your <strong>whole file again from the top</strong>. A normal <code>count = 0</code> would reset every time.</li>
+<li><code>st.session_state</code> is Streamlit's <strong>memory</strong>. What you put there survives the reruns.</li>
+<li>You'll need this for quizzes, games and lists in your project.</li>
+</ul>
+<hr />
+<h2 id="-make-it-yours-pick-one">🎨 Make it yours (pick one)</h2>
+<ol>
+<li>A <strong>sidebar</strong> with a table of BMI ranges (see the full code below).</li>
+<li>An <strong>age</strong> <code>st.slider</code>, with a special message for under-18s.</li>
+<li>Your own emoji, title and tips, plus <code>st.image(&quot;https://...&quot;)</code>.</li>
+<li>⭐ A <strong>water goal</strong>: &quot;Drink about {weight_kg * 0.033:.1f} litres of water a day.&quot;</li>
+</ol>
+<details>
+<summary><b>Show the full code at the end of the session</b></summary>
+<pre><code class="language-python">import streamlit as st
+
+st.set_page_config(page_title=&quot;BMI Calculator&quot;, page_icon=&quot;💪&quot;)
+
+st.title(&quot;💪 BMI Calculator&quot;)
+st.write(&quot;Find out your Body Mass Index in seconds.&quot;)
+
+name = st.text_input(&quot;Your name&quot;)
+col1, col2 = st.columns(2)
+height_cm = col1.number_input(&quot;Height (cm)&quot;, min_value=100, max_value=250, value=170)
+weight_kg = col2.number_input(&quot;Weight (kg)&quot;, min_value=20, max_value=200, value=65)
+
+if st.button(&quot;Calculate my BMI&quot;):
+    bmi = weight_kg / (height_cm / 100) ** 2
+
+    if bmi &lt; 18.5:
+        category, tip = &quot;Underweight&quot;, &quot;Add healthy calories: nuts, milk, eggs.&quot;
+        st.warning(f&quot;{name}, your BMI is {bmi:.1f}: {category}&quot;)
+    elif bmi &lt; 25:
+        category, tip = &quot;Normal&quot;, &quot;Great! Keep up the activity and balanced food.&quot;
+        st.success(f&quot;{name}, your BMI is {bmi:.1f}: {category}&quot;)
+        st.balloons()
+    elif bmi &lt; 30:
+        category, tip = &quot;Overweight&quot;, &quot;Try a 30-minute walk every day.&quot;
+        st.warning(f&quot;{name}, your BMI is {bmi:.1f}: {category}&quot;)
+    else:
+        category, tip = &quot;Obese&quot;, &quot;Talk to a doctor about a healthy plan.&quot;
+        st.error(f&quot;{name}, your BMI is {bmi:.1f}: {category}&quot;)
+
+    m1, m2 = st.columns(2)
+    m1.metric(&quot;BMI&quot;, f&quot;{bmi:.1f}&quot;)
+    m2.metric(&quot;Category&quot;, category)
+    st.info(f&quot;💡 Tip: {tip}&quot;)
+
+with st.sidebar:
+    st.header(&quot;BMI ranges&quot;)
+    st.table({&quot;Category&quot;: [&quot;Underweight&quot;, &quot;Normal&quot;, &quot;Overweight&quot;, &quot;Obese&quot;],
+              &quot;BMI&quot;: [&quot;&lt; 18.5&quot;, &quot;18.5 – 24.9&quot;, &quot;25 – 29.9&quot;, &quot;30+&quot;]})
+</code></pre>
+</details>
+<hr />
+<h2 id="-errors-you-might-see">🔴 Errors you might see</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>You see</th>
+<th>It means</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>streamlit</code> is not recognized</td>
+<td>The venv isn't active</td>
+<td>Look for <code>(.venv)</code>, or run <code>python -m streamlit run bmi.py</code></td>
+</tr>
+<tr>
+<td><code>TypeError: can only concatenate str</code></td>
+<td>Text + number</td>
+<td>Use an f-string: <code>f&quot;BMI {bmi}&quot;</code></td>
+</tr>
+<tr>
+<td><code>NameError: … is not defined</code></td>
+<td>A typo, or used before it was created</td>
+<td>Check spelling and indentation</td>
+</tr>
+<tr>
+<td><code>StreamlitDuplicateElementId</code></td>
+<td>Two widgets with the same label</td>
+<td>Change a label, or add <code>key=&quot;something&quot;</code></td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="-push-your-session">📤 Push your session</h2>
+<p>Stop the app (<code>Ctrl+C</code>). These commands work from any folder inside your repo:</p>
+<pre><code class="language-powershell"><span class="cm"># Add, save and upload your session code</span>
+git add -A
+git commit -m &quot;Session 1: BMI calculator&quot;
+git push
+</code></pre>
+<p><strong>Practice ⭐ (optional, bonus points):</strong> exercises S1–S3 in <a href="03-practice.html">03-PRACTICE.md</a>, after this session if you have time, or after the Buildathon. They go in <code>practice/</code>, not in your session folder.</p>
+
+</main>
+</div>
+<script>
+(function(){
+  var page=document.querySelector('main').dataset.page;
+  var K=function(k){return 'bt2:'+page+':'+k;};
+  var boxes=[].slice.call(document.querySelectorAll('main input[type=checkbox]'));
+  var prog=document.querySelector('.progress');
+  function paint(b){
+    var h=b.closest('h2'); if(h) h.classList.toggle('done',b.checked);
+    var li=b.closest('li.task-list-item'); if(li) li.classList.toggle('checked',b.checked);
+  }
+  function update(){
+    var done=boxes.filter(function(b){return b.checked;}).length;
+    prog.querySelector('.bar span').style.width=(boxes.length?done*100/boxes.length:0)+'%';
+    prog.querySelector('.count').textContent=done+' / '+boxes.length+' done';
+  }
+  boxes.forEach(function(b,i){
+    var key=b.dataset.key||('c'+i);
+    b.disabled=false; b.checked=localStorage.getItem(K(key))==='1'; paint(b);
+    b.addEventListener('change',function(){localStorage.setItem(K(key),b.checked?'1':'0');paint(b);update();});
+  });
+  if(boxes.length){prog.hidden=false;update();}
+  prog.querySelector('.reset').addEventListener('click',function(){
+    if(!confirm('Clear all ticks on this page?'))return;
+    boxes.forEach(function(b,i){b.checked=false;localStorage.removeItem(K(b.dataset.key||('c'+i)));paint(b);});update();
+  });
+  [].forEach.call(document.querySelectorAll('main pre'),function(pre){
+    var box=document.createElement('div');box.className='codebox';pre.parentNode.insertBefore(box,pre);box.appendChild(pre);
+    var btn=document.createElement('button');btn.className='copy';btn.textContent='Copy';box.appendChild(btn);
+    btn.addEventListener('click',function(){
+      var t=pre.innerText;
+      function ok(){btn.textContent='Copied!';setTimeout(function(){btn.textContent='Copy';},1500);}
+      if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(ok);}
+      else{var ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();ok();}
+    });
+  });
+  document.getElementById('menu').addEventListener('click',function(){document.querySelector('nav.side').classList.toggle('open');});
+})();
+</script>
+</body>
+</html>

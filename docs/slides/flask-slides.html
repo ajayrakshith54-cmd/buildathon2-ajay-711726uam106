@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 2 · Flask · Buildathon 2</title>
+<style>
+:root{
+  --navy:#1f2a44; --ink:#1d2433; --muted:#667089; --line:#e3e6ee; --bg:#f6f7fb;
+  --brand:#2f6fed; --accent:#0f9d7a; --red:#e5484d; --ok:#1d8a4a; --warn:#c77700; --code:#0f1726; --codeink:#e8ecf4;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#0b1020;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink)}
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform-origin:center center}
+.slide{position:absolute;inset:0;background:var(--bg);border-radius:6px;padding:52px 72px 60px;display:none;flex-direction:column;overflow:hidden}
+.slide.active{display:flex}
+.slide h1{font-size:64px;line-height:1.08;margin:0 0 18px;letter-spacing:-.5px}
+.slide h2{font-size:38px;margin:0 0 6px;letter-spacing:-.3px}
+.kicker{font-size:18px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.12em;margin-bottom:8px}
+.sub{font-size:22px;color:var(--muted);margin:0 0 22px}
+p,li{font-size:24px;line-height:1.45}
+ul.clean{list-style:none;padding:0;margin:0}
+ul.clean li{padding:10px 0 10px 44px;position:relative}
+ul.clean li::before{content:attr(data-i);position:absolute;left:0;top:10px;width:32px;height:32px;border-radius:50%;background:var(--accent);color:#fff;font-size:17px;font-weight:700;display:grid;place-items:center}
+code,.mono{font-family:"Cascadia Code",Consolas,"Courier New",monospace}
+p code,li code,td code,div code{background:#e9edf7;padding:1px 8px;border-radius:6px;font-size:.9em}
+.title-slide{background:linear-gradient(135deg,#1f2a44 0%,#21405a 60%,#0f9d7a 160%);color:#fff;justify-content:center}
+.title-slide .sub{color:#c9d3ee}
+.title-slide .kicker{color:#8ff0d2}
+.pill{display:inline-block;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);padding:6px 16px;border-radius:30px;font-size:18px;margin-right:10px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:32px;flex:1;min-height:0}
+.cols.wide-left{grid-template-columns:1.3fr 1fr}
+.cols.code-heavy{grid-template-columns:1.8fr 1fr}
+.cols>*{min-width:0}
+.stack{display:flex;flex-direction:column;gap:8px;min-height:0}
+.fname{font-family:"Cascadia Code",Consolas,monospace;font-size:15px;color:var(--muted);margin:2px 0 0}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px 24px}
+.card h3{margin:0 0 8px;font-size:24px}
+.card p{font-size:21px;margin:6px 0}
+.flow{display:flex;align-items:center;gap:14px;margin-top:18px}
+.flow .box{flex:1;background:#fff;border:2px solid var(--line);border-radius:16px;padding:16px;text-align:center;font-size:20px}
+.flow .box b{display:block;font-size:23px;margin-bottom:6px}
+.flow .arr{font-size:34px;color:var(--accent)}
+/* code */
+.codewrap{background:var(--code);border-radius:14px;padding:14px 0;overflow:hidden;min-height:0}
+.codewrap .line{display:block;padding:1px 22px 1px 0;font-family:"Cascadia Code",Consolas,"Courier New",monospace;font-size:var(--fs,19px);line-height:1.6;color:var(--codeink);white-space:pre;transition:opacity .25s,background .25s}
+.codewrap .line .n{display:inline-block;width:46px;text-align:right;margin-right:18px;color:#56627d;user-select:none}
+.codewrap.dim .line{opacity:.32}
+.codewrap.dim .line.hl{opacity:1;background:rgba(15,157,122,.30);box-shadow:inset 4px 0 0 #3fe0b4}
+.tok-kw{color:#ff8fa3}.tok-str{color:#a5e38c}.tok-com{color:#8a98b8;font-style:italic}.tok-num{color:#ffc66d}.tok-fn{color:#7fc8ff}
+.tok-tag{color:#ff8fa3}.tok-attr{color:#7fc8ff}.tok-jin{color:#ffd479;font-weight:600}
+.term{background:#11151f;border-radius:14px;padding:16px 22px;font-size:21px;color:#e8ecf4;font-family:"Cascadia Code",Consolas,monospace;line-height:1.6;margin-top:14px}
+.term .c{color:#8a98b8;font-style:italic}
+.term .p{color:#4cd08a}
+/* explanation steps */
+ol.explain{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;overflow:hidden}
+ol.explain li{background:#fff;border:1px solid var(--line);border-left:6px solid var(--line);border-radius:12px;padding:10px 14px;font-size:19px;line-height:1.4;opacity:0;transform:translateY(6px);transition:all .25s}
+ol.explain li.shown{opacity:.55;transform:none}
+ol.explain li.current{opacity:1;border-left-color:var(--accent);box-shadow:0 6px 18px rgba(31,42,68,.10)}
+ol.explain li b.l{display:inline-block;background:var(--navy);color:#fff;border-radius:6px;font-size:14px;padding:1px 8px;margin-right:8px;vertical-align:2px}
+.frag{opacity:0;transition:opacity .3s}
+.frag.shown{opacity:1}
+/* callouts */
+.callout{border-radius:14px;padding:14px 20px;font-size:21px;margin-top:14px}
+.callout.tip{background:#eef3ff;border-left:6px solid var(--brand)}
+.callout.warn{background:#fff6e5;border-left:6px solid var(--warn)}
+.callout.ok{background:#e9f8ef;border-left:6px solid var(--ok)}
+.callout.bug{background:#fdecec;border-left:6px solid var(--red)}
+table.t{border-collapse:collapse;width:100%;font-size:20px;background:#fff;border-radius:12px;overflow:hidden}
+table.t th,table.t td{border-bottom:1px solid var(--line);padding:9px 14px;text-align:left}
+table.t th{background:#eef1f8}
+/* browser mock */
+.mock{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 12px 30px rgba(31,42,68,.12)}
+.mock .bar{background:#eef1f8;padding:8px 14px;font-size:15px;color:var(--muted);font-family:"Cascadia Code",Consolas,monospace}
+.mock .body{padding:18px 24px}
+.mock h4{margin:0 0 8px;font-size:26px}
+.mock .in{border:1px solid #d5dae4;border-radius:8px;padding:7px 12px;font-size:16px;color:#99a;margin:4px 0 8px}
+.mock .btn{display:block;text-align:center;background:var(--brand);color:#fff;border-radius:8px;padding:8px 14px;font-size:16px}
+.mock .msg{background:#f2f4f8;border-radius:8px;padding:8px 12px;font-size:16px;margin-top:8px}
+.mock .err{font-size:30px;font-weight:700;color:#333;margin:6px 0}
+.answer{font-size:28px;font-weight:700}
+/* chrome */
+#hud{position:fixed;left:0;right:0;bottom:0;height:4px;background:#1c2440;z-index:5}
+#hud span{display:block;height:100%;background:var(--accent);width:0;transition:width .3s}
+#num{position:fixed;right:16px;bottom:12px;color:#8b95b3;font-size:14px;z-index:5}
+#help{position:fixed;left:16px;bottom:12px;color:#5f6a88;font-size:13px;z-index:5}
+#notes{position:fixed;left:0;right:0;bottom:0;max-height:42vh;overflow:auto;background:#fffdf3;border-top:4px solid #f0b400;padding:16px 26px 26px;font-size:17px;line-height:1.5;z-index:10;display:none;box-shadow:0 -10px 30px rgba(0,0,0,.25)}
+#notes.open{display:block}
+#notes h5{margin:0 0 6px;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#a07400}
+#notes p,#notes li{font-size:17px;margin:4px 0}
+.slide aside.notes{display:none}
+</style>
+</head>
+<body>
+<div id="stage">
+
+<!-- 1 ─────────────────────────────── -->
+<section class="slide title-slide">
+  <div class="kicker">Buildathon 2 · Session 2 of 3</div>
+  <h1>Flask:<br>how real websites work</h1>
+  <p class="sub">In 40 minutes, you'll build a Guestbook website that anyone can sign.</p>
+  <div><span class="pill">🐍 Python on the server</span><span class="pill">🌐 HTML in the browser</span></div>
+</section>
+
+<!-- 2 ─────────────────────────────── -->
+<section class="slide">
+  <div class="kicker">Today's goal</div>
+  <h2>This is what you'll build 👇</h2>
+  <p class="sub">A Guestbook: visitors type their name and a message, and everyone can see it.</p>
+  <div class="cols wide-left">
+    <div class="mock">
+      <div class="bar">127.0.0.1:8000</div>
+      <div class="body">
+        <h4>📖 Buildathon Guestbook</h4>
+        <div style="font-size:15px;color:var(--brand)">About · Say hello</div>
+        <div class="in">Your name</div>
+        <div class="in">Write something nice…</div>
+        <span class="btn">Sign the guestbook</span>
+        <div style="font-size:20px;font-weight:700;margin-top:12px">Messages (2)</div>
+        <div class="msg"><b>Arjun</b>: Best session ever! 🔥</div>
+        <div class="msg"><b>Priya</b>: Hello from Venue 3 👋</div>
+      </div>
+    </div>
+    <div>
+      <ul class="clean">
+        <li data-i="1">Several pages (routes)</li>
+        <li data-i="2">Real HTML files (templates)</li>
+        <li data-i="3">A form that <b>sends data</b> to Python</li>
+        <li data-i="4">A list of messages shown on the page</li>
+      </ul>
+      <div class="callout tip">About 30 lines of Python + one HTML file.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 ─────────────────────────────── -->
+<section class="slide">
+  <div class="kicker">How the web works</div>
+  <h2>Request → route → response</h2>
+  <p class="sub">This is the whole web. Keep it on the board all session.</p>
+  <div class="flow">
+    <div class="box"><b>🌐 Browser</b>You type<br><code>127.0.0.1:8000/about</code></div>
+    <div class="arr">➜</div>
+    <div class="box frag"><b>📮 Request</b>"Please give me <code>/about</code>"</div>
+    <div class="arr frag">➜</div>
+    <div class="box frag"><b>🐍 Flask route</b><code>@app.route("/about")</code><br>runs the function</div>
+    <div class="arr frag">➜</div>
+    <div class="box frag"><b>📄 Response</b>the function <b>returns</b> HTML, and the page appears</div>
+  </div>
+  <div class="cols frag" style="margin-top:22px;flex:none">
+    <div class="card"><h3>GET = "give me a page"</h3><p>Typing a URL, or clicking a link</p></div>
+    <div class="card"><h3>POST = "here's some data"</h3><p>Submitting a form</p></div>
+  </div>
+</section>
+
+<!-- 4 ─────────────────────────────── -->
+<section class="slide">
+  <div class="kicker">Step 1 · The first route</div>
+  <h2>Create <code>session2/app.py</code></h2>
+  <div class="cols wide-left">
+    <div class="stack">
+      <div class="codewrap" data-code><script type="text/plain">from flask import Flask
+
+app = Flask(__name__)
+
+@app.route("/")
+def home():
+    return "<h1>Hello from Flask! 👋</h1>"
+
+if __name__ == "__main__":
+    app.run(debug=True, port=8000)</script></div>
+      <div class="term frag"><span class="c"># Go up one folder and into session2, then start the server</span><br><span class="p">(.venv)&gt;</span> cd ../session2<br><span class="p">(.venv)&gt;</span> python app.py</div>
+    </div>
+    <ol class="explain">
+      <li data-lines="1"><b class="l">line 1</b>Bring in the <code>Flask</code> tool from the flask library.</li>
+      <li data-lines="3"><b class="l">line 3</b>Create our web app. Every Flask app has this line.</li>
+      <li data-lines="5"><b class="l">line 5</b>The <b>route</b>: "when someone visits <code>/</code> (the home page)…"</li>
+      <li data-lines="6-7"><b class="l">lines 6–7</b>"…run this function, and send back what it <b>returns</b>." Here, a heading.</li>
+      <li data-lines="9-10"><b class="l">lines 9–10</b>Start the server on <b>port 8000</b>. <code>debug=True</code>: restarts when you save, and shows errors in the browser.</li>
+    </ol>
+  </div>
+</section>
+
+<!-- 5 ─────────────────────────────── -->
+<section class="slide">
+  <div class="kicker">Step 2 · More routes + a URL variable</div>
+  <h2>More pages = more routes</h2>
+  <p class="sub">Add these <b>above</b> the <code>if __name__ ...</code> line.</p>
+  <div class="cols wide-left">
+    <div class="codewrap" data-code><script type="text/plain">@app.route("/about")
+def about():
+    return "<h1>About</h1><p>Made at Buildathon 2</p><a href='/'>Home</a>"
+
+@app.route("/hello/<name>")
+def hello(name):
+    return f"<h1>Hello, {name}! 👋</h1><a href='/'>Home</a>"</script></div>
+    <ol class="explain">
+      <li data-lines="1-3"><b class="l">lines 1–3</b>A second page at <code>/about</code>. <code>&lt;a href='/'&gt;</code> is a link back home.</li>
+      <li data-lines="5"><b class="l">line 5</b><code>&lt;name&gt;</code> is a <b>blank in the URL</b>. Whatever is typed there…</li>
+      <li data-lines="6"><b class="l">line 6</b>…arrives here as the variable <code>name</code>.</li>
+      <li data-lines="7"><b class="l">line 7</b>An f-string puts it on the page. Visit <code>/hello/</code> + your name.</li>
+    </ol>
+  </div>
+</section>
+
+<!-- 6 ─────────────────────────────── -->
+<section class="slide">
+  <div class="kicker">🔮 Predict!</div>
+  <h2>Think before you type</h2>
+  <div class="cols" style="flex:none">
+    <div class="card"><h3>Which URL shows "Hello, Principal! 👋"?</h3><p class="answer frag" style="color:var(--ok)">/hello/Principal</p></div>
+    <div class="card"><h3>What happens at <code>/contact</code>?</h3><p class="answer frag" style="color:var(--red)">404 Not Found: no route, no page</p></div>
+  </div>
+  <div class="callout tip frag">A <b>404</b> means Flask has no route for that URL. Check the spelling in <code>@app.route(...)</code>.</div>
+</section>
+
+<!-- 7 ─────────────────────────────── -->
+<section class="slide">
+  <div class="kicker">Step 3 · Templates (real HTML files)</div>
+  <h2>Create <code>session2/templates/index.html</code></h2>
+  <div class="cols code-heavy">
+    <div class="codewrap" data-code="html"><script type="text/plain"><!DOCTYPE html>
+<html>
+<head><title>Guestbook</title></head>
+<body>
+  <h1>📖 Buildathon Guestbook</h1>
+  <p><a href="/about">About</a> · <a href="/hello/Buildathon">Say hello</a></p>
+  <p>There are {{ messages|length }} messages.</p>
+</body>
+</html></script></div>
+    <ol class="explain">
+      <li><b class="l">where</b>HTML files go in a folder named <b>exactly</b> <code>templates</code> (plural), next to <code>app.py</code>.</li>
+      <li data-lines="1-4,8-9"><b class="l">frame</b>The usual HTML skeleton: head (tab title) and body (what you see).</li>
+      <li data-lines="5-6"><b class="l">lines 5–6</b>A heading and links to our other routes.</li>
+      <li data-lines="7"><b class="l">line 7</b><code>{{ }}</code> = "<b>Python, fill this in.</b>" <code>|length</code> counts the list.</li>
+    </ol>
+  </div>
+</section>
+
+<!-- 8 ─────────────────────────────── -->
+<section class="slide">
+  <div class="kicker">Step 3 · Send the template</div>
+  <h2>Change <code>app.py</code></h2>
+  <div class="cols wide-left">
+    <div class="codewrap" data-code><script type="text/plain">from flask import Flask, render_template
+
+app = Flask(__name__)
+messages = []
+
+@app.route("/")
+def home():
+    return render_template("index.html", messages=messages)</script></div>
+    <ol class="explain">
+      <li data-lines="1"><b class="l">line 1</b>Add <code>render_template</code> to the import. New tool, new import.</li>
+      <li data-lines="4"><b class="l">line 4</b>An empty list. It will hold the guestbook messages.</li>
+      <li data-lines="8"><b class="l">line 8</b>"Send back <code>index.html</code>, and give it our list." The left <code>messages</code> is the name used in the HTML.</li>
+    </ol>
+  </div>
+  <div class="callout bug frag">🐛 <b>TemplateNotFound: index.html</b>. The folder is called <code>template</code>. Rename it to <b>templates</b> (plural). This is the <b>#1 Flask error</b> today!</div>
+</section>
+
+<!-- 9 ─────────────────────────────── -->
+<section class="slide">
+  <div class="kicker">Step 4 · A form that sends data</div>
+  <h2>The form (HTML) and the route that receives it (Python)</h2>
+  <div class="cols code-heavy">
+    <div class="stack">
+      <div class="fname">index.html: inside &lt;body&gt;, below the links</div>
+      <div class="codewrap" data-code="html"><script type="text/plain"><form action="/sign" method="post">
+  <input name="name" placeholder="Your name" required>
+  <textarea name="message" required
+            placeholder="Write something nice…"></textarea>
+  <button type="submit">Sign the guestbook</button>
+</form></script></div>
+      <div class="fname">app.py</div>
+      <div class="codewrap" data-code><script type="text/plain">from flask import Flask, render_template, request
+
+@app.route("/sign")
+def sign():
+    name = request.form.get("name")
+    message = request.form.get("message")
+    return f"Got it! {name} says: {message}"</script></div>
+    </div>
+    <ol class="explain">
+      <li data-box="0" data-lines="1"><b class="l">form</b>When submitted, send the data to <code>/sign</code> using <b>POST</b>.</li>
+      <li data-box="0" data-lines="2-4"><b class="l">name=</b>Each box has a <code>name</code>. That's its label when the data arrives in Python.</li>
+      <li data-box="1" data-lines="1"><b class="l">import</b>Add <code>request</code>: it holds what the browser sent.</li>
+      <li data-box="1" data-lines="5-6"><b class="l">read</b><code>request.form.get("name")</code> reads the box with <code>name="name"</code>. <b>They must match.</b></li>
+      <li data-box="1" data-lines="3"><b class="l">🐛 try it</b>Submit the form… what happens?</li>
+    </ol>
+  </div>
+</section>
+
+<!-- 10 ─────────────────────────────── -->
+<section class="slide">
+  <div class="kicker">🐛 The planned bug</div>
+  <h2>405 Method Not Allowed</h2>
+  <div class="cols">
+    <div>
+      <div class="mock"><div class="bar">127.0.0.1:8000/sign</div><div class="body"><div class="err">Method Not Allowed</div><div style="font-size:17px">The method is not allowed for the requested URL.</div></div></div>
+      <p class="frag" style="margin-top:18px">🔮 Our form sends <b>POST</b>… but a route only accepts <b>GET</b> unless you say so.</p>
+    </div>
+    <div class="frag">
+      <p style="margin:0 0 8px;font-weight:700;color:var(--ok)">✅ The fix: one change on the route line</p>
+      <div class="codewrap" data-code><script type="text/plain">@app.route("/sign", methods=["POST"])</script></div>
+      <table class="t" style="margin-top:16px">
+        <tr><th>Route</th><th>Accepts</th></tr>
+        <tr><td><code>@app.route("/x")</code></td><td>GET only (the default)</td></tr>
+        <tr><td><code>methods=["POST"]</code></td><td>POST only (form handler)</td></tr>
+        <tr><td><code>methods=["GET", "POST"]</code></td><td>Both: show <i>and</i> handle a form</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- 11 ─────────────────────────────── -->
+<section class="slide">
+  <div class="kicker">Step 5 · Save the message</div>
+  <h2>Store it, then go back home</h2>
+  <div class="cols code-heavy">
+    <div class="codewrap" data-code><script type="text/plain">from flask import Flask, render_template, request, redirect
+
+@app.route("/sign", methods=["POST"])
+def sign():
+    name = request.form.get("name", "").strip()
+    message = request.form.get("message", "").strip()
+    if name and message:
+        messages.append({"name": name, "message": message})
+    return redirect("/")</script></div>
+    <ol class="explain">
+      <li data-lines="1"><b class="l">line 1</b>One more tool: <code>redirect</code>.</li>
+      <li data-lines="5-6"><b class="l">lines 5–6</b><code>, ""</code> = empty text if missing. <code>.strip()</code> removes extra spaces.</li>
+      <li data-lines="7"><b class="l">line 7</b>Only save if <b>both</b> boxes have something in them.</li>
+      <li data-lines="8"><b class="l">line 8</b>Add a <b>dictionary</b> (name + message) to the end of our list.</li>
+      <li data-lines="9"><b class="l">line 9</b>Send the browser back to <code>/</code>, so it shows the new message. Refreshing won't send it twice.</li>
+    </ol>
+  </div>
+</section>
+
+<!-- 12 ─────────────────────────────── -->
+<section class="slide">
+  <div class="kicker">Step 5 · Show the messages</div>
+  <h2>A loop inside HTML</h2>
+  <p class="sub">In <code>index.html</code>: replace the "There are … messages" line, and add this below the form.</p>
+  <div class="cols code-heavy">
+    <div class="codewrap" data-code="html"><script type="text/plain"><h2>Messages ({{ messages|length }})</h2>
+{% for m in messages|reverse %}
+  <p><strong>{{ m.name }}</strong>: {{ m.message }}</p>
+{% else %}
+  <p>No messages yet. Be the first!</p>
+{% endfor %}</script></div>
+    <ol class="explain">
+      <li data-lines="1"><b class="l">line 1</b>A heading with the count.</li>
+      <li data-lines="2"><b class="l">line 2</b>"For every message <code>m</code>…" <code>|reverse</code> puts the newest first.</li>
+      <li data-lines="3"><b class="l">line 3</b>…repeat this line, filling in that message's name and text.</li>
+      <li data-lines="4-5"><b class="l">lines 4–5</b>If the list is empty, show this instead.</li>
+      <li data-lines="6"><b class="l">line 6</b>End of the loop. HTML has no indentation rules, so we must close it.</li>
+    </ol>
+  </div>
+  <div class="callout tip frag"><code>{{ }}</code> = <b>show</b> a value &nbsp;·&nbsp; <code>{% %}</code> = <b>logic</b> (for, if)</div>
+</section>
+
+<!-- 13 ─────────────────────────────── -->
+<section class="slide">
+  <div class="kicker">The big idea 🔁</div>
+  <h2>What happens when you click "Sign"</h2>
+  <div class="flow">
+    <div class="box frag"><b>1 · POST /sign</b>The form sends name + message</div>
+    <div class="arr frag">➜</div>
+    <div class="box frag"><b>2 · sign()</b><code>messages.append(...)</code></div>
+    <div class="arr frag">➜</div>
+    <div class="box frag"><b>3 · redirect("/")</b>"Go back home"</div>
+    <div class="arr frag">➜</div>
+    <div class="box frag"><b>4 · GET /</b><code>home()</code> sends index.html with the list</div>
+  </div>
+  <div class="card frag" style="margin-top:24px">
+    <h3>🔮 Now press save in app.py… where did the messages go?</h3>
+    <p class="answer frag" style="color:var(--red)">Gone! Saving restarts the server, and the list starts empty again.</p>
+    <p class="frag">A Python list lives only while the server runs. Real sites use a <b>database</b>. For today, a list is fine.</p>
+  </div>
+</section>
+
+<!-- 14 ─────────────────────────────── -->
+<section class="slide">
+  <div class="kicker">🎨 Make it yours (4 min)</div>
+  <h2>Pick ONE and add it</h2>
+  <div class="cols">
+    <div>
+      <div class="card" style="margin-bottom:16px"><h3>1 · Style it</h3><p>A <code>&lt;style&gt;</code> block in <code>&lt;head&gt;</code> (ideas in <code>project-flask/static/style.css</code>)</p></div>
+      <div class="card"><h3>2 · New page</h3><p><code>/rules</code> with 3 guestbook rules, linked from home</p></div>
+    </div>
+    <div>
+      <div class="card" style="margin-bottom:16px"><h3>3 · Popular!</h3><p>Show "🔥 Popular!" when there are more than 3 messages: <code>{% if messages|length &gt; 3 %}</code></p></div>
+      <div class="card"><h3>4 · ⭐ Rating</h3><p>A 1–5 <code>&lt;select name="rating"&gt;</code>, with ★ stars next to each message</p></div>
+    </div>
+  </div>
+  <div class="callout ok">🍫 The 3 most creative ones go on the projector!</div>
+</section>
+
+<!-- 15 ─────────────────────────────── -->
+<section class="slide">
+  <div class="kicker">Cheat sheet</div>
+  <h2>The Flask pieces you'll use most</h2>
+  <table class="t">
+    <tr><th>I want to…</th><th>Write</th></tr>
+    <tr><td>Make a page</td><td><code>@app.route("/page")</code> + a function that returns something</td></tr>
+    <tr><td>Take a value from the URL</td><td><code>@app.route("/hello/&lt;name&gt;")</code> → <code>def hello(name):</code></td></tr>
+    <tr><td>Send an HTML file</td><td><code>render_template("page.html", x=x)</code> (file in <code>templates/</code>)</td></tr>
+    <tr><td>Show a Python value in HTML</td><td><code>{{ x }}</code></td></tr>
+    <tr><td>Loop / decide in HTML</td><td><code>{% for i in items %} … {% endfor %}</code> · <code>{% if … %} … {% endif %}</code></td></tr>
+    <tr><td>Receive a form</td><td><code>methods=["POST"]</code> + <code>request.form.get("name")</code></td></tr>
+    <tr><td>Go to another page</td><td><code>return redirect("/")</code></td></tr>
+    <tr><td>CSS / images</td><td>Put them in <code>static/</code></td></tr>
+  </table>
+  <p style="font-size:20px;color:var(--muted);margin-top:12px">📄 The full cheat sheet is in your <b>Event Day Guide</b>. The <code>project-flask/</code> boilerplate uses all of these.</p>
+</section>
+
+<!-- 16 ─────────────────────────────── -->
+<section class="slide">
+  <div class="kicker">When it goes wrong 🔴</div>
+  <h2>The Flask errors you'll probably see</h2>
+  <table class="t">
+    <tr><th>You see</th><th>It means</th><th>Fix</th></tr>
+    <tr><td><code>TemplateNotFound</code></td><td>Flask can't find the HTML file</td><td>Folder named <code>templates</code>, next to <code>app.py</code>; same file name</td></tr>
+    <tr><td><code>405 Method Not Allowed</code></td><td>The form POSTs, the route only takes GET</td><td>Add <code>methods=["POST"]</code></td></tr>
+    <tr><td><code>404 Not Found</code></td><td>No route for that URL</td><td>Check the URL and <code>@app.route</code> spelling</td></tr>
+    <tr><td><code>NameError: request</code></td><td>Tool not imported</td><td>Add it to <code>from flask import …</code></td></tr>
+    <tr><td><code>{{ x }}</code> shows on the page</td><td>You opened the .html file directly</td><td>Open <code>http://127.0.0.1:8000</code></td></tr>
+    <tr><td>Address already in use</td><td>An old server is still running</td><td>Ctrl+C it in the other terminal</td></tr>
+  </table>
+  <div class="callout tip">Read the <b>last line</b> of the error first. Flask shows errors in the browser <i>and</i> in the terminal.</div>
+</section>
+
+<!-- 17 ─────────────────────────────── -->
+<section class="slide title-slide">
+  <div class="kicker">Recap</div>
+  <h1 style="font-size:52px">3 things to remember</h1>
+  <ul class="clean" style="color:#fff">
+    <li data-i="1"><b>Request → route → response.</b> <code style="background:rgba(255,255,255,.15)">@app.route("/x")</code> connects a URL to a function</li>
+    <li data-i="2">HTML lives in <b>templates/</b>, and <code style="background:rgba(255,255,255,.15)">{{ }}</code> shows Python values</li>
+    <li data-i="3">Forms send data with <b>POST</b>: <code style="background:rgba(255,255,255,.15)">request.form.get(...)</code> + <code style="background:rgba(255,255,255,.15)">methods=["POST"]</code></li>
+  </ul>
+  <p class="sub" style="margin-top:26px">Stop the server with <b>Ctrl + C</b>. After the break: 🎮 <b>Pygame</b>, let's make a game!</p>
+</section>
+
+<!-- push ─────────────────────────────── -->
+<section class="slide">
+  <div class="kicker">Save your work 📤</div>
+  <h2>Push Session 2 to GitHub, now</h2>
+  <div class="term"><span class="c"># 1. Stop your app first: Ctrl + C</span><br><span class="c"># 2. Add, save and upload. Works from any folder in your repo</span><br><span class="p">(.venv)&gt;</span> git add -A<br><span class="p">(.venv)&gt;</span> git commit -m "Session 2: guestbook"<br><span class="p">(.venv)&gt;</span> git push</div>
+  <div class="callout ok frag">🤖 Or type <b>Session 2 done</b> in your AI chat: it helps you push.</div>
+  <div class="callout tip frag">✅ Check: open <b>your fork</b> on github.com. You see <code>session2/app.py</code>. 🙋 Hands up when you see it.</div>
+  <div class="callout warn frag">⭐ <b>Practice F1–F3</b> is <b>optional, with bonus points</b>: after this session if you have time, or after the Buildathon.</div>
+</section>
+
+</div>
+
+<div id="hud"><span></span></div>
+<div id="num"></div>
+<div id="help">← → navigate · F fullscreen</div>
+<div id="notes"></div>
+
+<script>
+(function(){
+  function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+  // ---------- tiny highlighters (Python and HTML/Jinja) ----------
+  var PY = /(#.*$)|([fF]?"(?:[^"\\]|\\.)*"|[fF]?'(?:[^'\\]|\\.)*')|\b(import|from|as|if|elif|else|for|in|while|def|return|not|and|or|with|True|False|None)\b|(@[\w.]+|\b(?:request\.form\.get|render_template|redirect|Flask|messages\.append)\b)|(\b\d+(?:\.\d+)?\b)/g;
+  var PYC = ['com','str','kw','fn','num'];
+  var HT = /(\{\{.*?\}\}|\{%.*?%\})|("[^"]*")|(<\/?[!a-zA-Z0-9]+|\/?>)|(\b[a-z-]+(?==))/g;
+  var HTC = ['jin','str','tag','attr'];
+  function hl(line, re, classes){
+    var out='', last=0, m; re.lastIndex=0;
+    while((m=re.exec(line))){
+      out+=esc(line.slice(last,m.index));
+      var cls='';
+      for(var g=1; g<=classes.length; g++){ if(m[g]!==undefined){ cls=classes[g-1]; break; } }
+      out+='<span class="tok-'+cls+'">'+esc(m[0])+'</span>';
+      last=m.index+m[0].length;
+    }
+    return out+esc(line.slice(last));
+  }
+  document.querySelectorAll('[data-code]').forEach(function(box){
+    var isHtml = box.getAttribute('data-code')==='html';
+    var src=box.querySelector('script').textContent.replace(/^\n/,'');
+    box.innerHTML=src.split('\n').map(function(l,i){
+      return '<span class="line" data-n="'+(i+1)+'"><span class="n">'+(i+1)+'</span>'+(isHtml?hl(l,HT,HTC):hl(l,PY,PYC))+'</span>';
+    }).join('');
+  });
+
+  // ---------- slides ----------
+  var slides=[].slice.call(document.querySelectorAll('.slide'));
+  var stage=document.getElementById('stage'), notes=document.getElementById('notes');
+  var cur=0, step=0;
+  function parseLines(s){
+    var set={}; (s||'').split(',').forEach(function(p){
+      var r=p.split('-'), a=+r[0], b=+(r[1]||r[0]); for(var i=a;i<=b;i++) set[i]=1;
+    }); return set;
+  }
+  function stepsOf(sl){ return [].slice.call(sl.querySelectorAll('ol.explain li, .frag')); }
+  function fitCode(sl){
+    sl.querySelectorAll('.codewrap').forEach(function(box){
+      var size=19; box.style.setProperty('--fs',size+'px');
+      while(box.scrollWidth>box.clientWidth+1 && size>12){ size-=0.5; box.style.setProperty('--fs',size+'px'); }
+    });
+  }
+  function render(){
+    slides.forEach(function(s,i){s.classList.toggle('active',i===cur);});
+    var sl=slides[cur], steps=stepsOf(sl);
+    fitCode(sl);
+    steps.forEach(function(el,i){
+      el.classList.toggle('shown',i<step);
+      el.classList.toggle('current',i===step-1 && el.tagName==='LI');
+    });
+    // highlight code lines for the current step; data-box picks which code box (default: the first)
+    var curLi=steps[step-1];
+    var isLi=curLi && curLi.tagName==='LI' && curLi.dataset.lines;
+    sl.querySelectorAll('[data-code]').forEach(function(box,bi){
+      var active=isLi && (+(curLi.dataset.box||0)===bi);
+      box.classList.toggle('dim',!!active);
+      var set=active?parseLines(curLi.dataset.lines):{};
+      box.querySelectorAll('.line').forEach(function(l){l.classList.toggle('hl',!!set[l.dataset.n]);});
+    });
+    var n=sl.querySelector('aside.notes');
+    notes.innerHTML='<h5>Trainer notes · slide '+(cur+1)+'</h5>'+(n?n.innerHTML:'<p>No notes.</p>');
+    document.getElementById('num').textContent=(cur+1)+' / '+slides.length;
+    document.querySelector('#hud span').style.width=((cur+1)/slides.length*100)+'%';
+    history.replaceState(null,'','#'+(cur+1)+(step?'.'+step:''));
+  }
+  function next(){ var max=stepsOf(slides[cur]).length; if(step<max){step++;} else if(cur<slides.length-1){cur++;step=0;} render(); }
+  function prev(){ if(step>0){step--;} else if(cur>0){cur--;step=stepsOf(slides[cur]).length;} render(); }
+  function fit(){ var s=Math.min(innerWidth/1280,innerHeight/720)*0.98; stage.style.transform='translate(-50%,-50%) scale('+s+')'; }
+  addEventListener('resize',fit); fit();
+  addEventListener('keydown',function(e){
+    if(['ArrowRight','PageDown',' ','Enter'].indexOf(e.key)>=0){e.preventDefault();next();}
+    else if(['ArrowLeft','PageUp','Backspace'].indexOf(e.key)>=0){e.preventDefault();prev();}
+    else if(e.key==='Home'){cur=0;step=0;render();}
+    else if(e.key==='End'){cur=slides.length-1;step=0;render();}
+    
+    else if(e.key==='f'||e.key==='F'){ if(!document.fullscreenElement) document.documentElement.requestFullscreen(); else document.exitFullscreen(); }
+  });
+  stage.addEventListener('click',function(e){ if(e.clientX>innerWidth/3) next(); else prev(); });
+  // deep link: #5 = slide 5, #5.2 = slide 5 at step 2
+  var hp=location.hash.slice(1).split('.'), h=parseInt(hp[0],10);
+  if(h>=1&&h<=slides.length){ cur=h-1; step=Math.min(parseInt(hp[1]||'0',10)||0, stepsOf(slides[cur]).length); }
+  render();
+})();
+</script>
+</body>
+</html>
